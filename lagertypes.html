@@ -994,11 +994,15 @@
 
     // Initialize Page
     function init() {
-      // Get URL language parameter
+      // Get URL language parameter or saved app language
       const params = new URLSearchParams(window.location.search);
       const urlLang = params.get('lang');
+      const savedLang = (typeof localStorage !== 'undefined') ? localStorage.getItem('bearing_calc_lang') : null;
       if (urlLang && (urlLang === 'nl' || urlLang === 'en' || urlLang === 'fr')) {
         currentLang = urlLang;
+        try { localStorage.setItem('bearing_calc_lang', urlLang); } catch (e) {}
+      } else if (savedLang && (savedLang === 'nl' || savedLang === 'en' || savedLang === 'fr')) {
+        currentLang = savedLang;
       }
       
       updateLanguageSelector();
@@ -1008,6 +1012,7 @@
 
     function changeLanguage(lang) {
       currentLang = lang;
+      try { localStorage.setItem('bearing_calc_lang', lang); } catch (e) {}
       updateLanguageSelector();
       translateUI();
       renderGrid();
@@ -1033,6 +1038,16 @@
       document.getElementById("mainTitle").textContent = dict.mainTitle;
       document.getElementById("mainSubtitle").textContent = dict.mainSubtitle;
       document.getElementById("lblFooterText").textContent = dict.lblFooterText;
+      const noTitle = document.getElementById("lblNoResultsTitle");
+      if (noTitle) noTitle.textContent = dict.lblNoResultsTitle;
+      const noDesc = document.getElementById("lblNoResultsDesc");
+      if (noDesc) noDesc.textContent = dict.lblNoResultsDesc;
+      const searchIn = document.getElementById("searchInput");
+      if (searchIn) searchIn.placeholder = dict.searchPlaceholder;
+      ["btnFilterAll", "btnFilterBall", "btnFilterRoller", "btnFilterThrust"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && dict[id]) el.textContent = dict[id];
+      });
       
       // Legend translations
       document.getElementById("legendLoadsTitle").textContent = dict.legendLoadsTitle;

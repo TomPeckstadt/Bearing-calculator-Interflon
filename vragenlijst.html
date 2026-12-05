@@ -15,9 +15,10 @@
   <meta name="description" content="Vul de vragenlijst in voor een nauwkeurige Interflon smeeranalyse en TCO-kostenberekening van uw machines.">
   <link rel="icon" type="image/png" href="interflon-logo-clean.png">
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script src="bearings-db.js?v=20261109_0952"></script>
-  <script src="interflon-data.js?v=20261109_0952"></script>
+  <script src="bearings-db.js?v=20261205_1512"></script>
+  <script src="interflon-data.js?v=20261205_1512"></script>
   <script src="qrcode.min.js"></script>
+  <script src="i18n-engine.js?v=20261205_1512"></script>
 
   <style>
     body {
@@ -1658,7 +1659,7 @@
 
           <div id="bearingRowsContainer">
             <!-- Initial Bearing Row 1 (Lager A) -->
-            <div class="bearing-row" id="bearingRow_1" data-letter="A" style="display: grid; grid-template-columns: 75px 65px 1fr 1fr 100px 120px 36px; gap: 8px; margin-bottom: 12px; align-items: end;">
+            <div class="bearing-row" id="bearingRow_1" data-letter="A" style="display: grid; grid-template-columns: 98px 65px 1fr 1fr 100px 120px 36px; gap: 8px; margin-bottom: 12px; align-items: end;">
               <div>
                 <label style="font-size: 11.5px; font-weight: 700; color: #334155; display: block; margin-bottom: 4px;">Lager</label>
                 <span class="bearing-badge">Lager A</span>
@@ -8255,7 +8256,7 @@
               row.className = 'bearing-row';
               row.id = 'bearingRow_' + (idx + 1);
               row.setAttribute('data-letter', letter);
-              row.style.cssText = 'display: grid; grid-template-columns: 75px 65px 1fr 1fr 100px 120px 36px; gap: 8px; margin-bottom: ' + (isFirst ? '12px' : '10px') + '; align-items: ' + (isFirst ? 'end' : 'center') + ';';
+              row.style.cssText = 'display: grid; grid-template-columns: 98px 65px 1fr 1fr 100px 120px 36px; gap: 8px; margin-bottom: ' + (isFirst ? '12px' : '10px') + '; align-items: ' + (isFirst ? 'end' : 'center') + ';';
 
               row.innerHTML = `
                 <div>
@@ -8852,7 +8853,7 @@
       row.className = 'bearing-row';
       row.id = 'bearingRow_' + (nextIndex + 1);
       row.setAttribute('data-letter', letter);
-      row.style.cssText = 'display: grid; grid-template-columns: 75px 65px 1fr 1fr 100px 120px 36px; gap: 8px; margin-bottom: 10px; align-items: center; animation: fadeIn 0.2s ease-in;';
+      row.style.cssText = 'display: grid; grid-template-columns: 98px 65px 1fr 1fr 100px 120px 36px; gap: 8px; margin-bottom: 10px; align-items: center; animation: fadeIn 0.2s ease-in;';
       
       row.innerHTML = `
         <div>

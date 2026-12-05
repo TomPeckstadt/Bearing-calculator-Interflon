@@ -1,19 +1,13 @@
-var currentLang = "nl";
+var currentLang = (function() {
+  try {
+    var s = (localStorage.getItem("bearing_calc_lang") || "").toLowerCase();
+    if (s === "nl" || s === "en" || s === "fr") return s;
+  } catch (e) {}
+  return "nl";
+})();
 var currentAppMode = "bearing";
 var activeChain = null;
-var isEnglish = false;
-
-// Emergency runtime hide guard for cached language selectors
-if (typeof document !== "undefined") {
-  document.addEventListener("DOMContentLoaded", function() {
-    const ls = document.getElementById("langSelect");
-    if (ls && ls.tagName === "SELECT") {
-      ls.style.display = "none";
-      const group = ls.closest(".form-group");
-      if (group) group.style.display = "none";
-    }
-  });
-}
+var isEnglish = currentLang === "en";
 
 
 function getVerdeelblokImage(callback) {
@@ -7169,7 +7163,13 @@ window.loadAllAutomationImages = loadAllAutomationImages;
 let activeBearing = null;
 let tcoUploadedImageBase64 = "";
 let chainTcoUploadedImageBase64 = "";
-var currentLang = "nl"; localStorage.setItem("bearing_calc_lang", "nl");
+var currentLang = (function() {
+  try {
+    var s = (localStorage.getItem("bearing_calc_lang") || "").toLowerCase();
+    if (s === "nl" || s === "en" || s === "fr") return s;
+  } catch (e) {}
+  return "nl";
+})();
 
 // Clean up trailing '?' from URL if present
 if (typeof window !== "undefined" && window.location && window.location.href.endsWith("?")) {
@@ -7669,7 +7669,7 @@ const TRANSLATIONS = {
     resTempFactorLabel: "Temperatuurfactor (Tt)",
     resIntervalLabel: "Gecorrigeerd Smeerinterval met conventioneel smeermiddel (FC)",
     resCoefCLabel: "Coefficient C",
-    techBadge: "Technical data",
+    techBadge: "Technische gegevens",
     techTitle: "Technische Gegevens",
     techSubtitle: "Voer hier de technische gegevens van de toepassing in. Deze worden bewaard op dit apparaat en getoond op de export-rapporten.",
     techMachineLabel: "Machine",
@@ -7812,6 +7812,93 @@ const TRANSLATIONS = {
     propAttachmentReminder: "Vergeet niet het PDF-rapport en/of de offerte toe te voegen aan de mail!"
   },
   en: {
+    "autoNumDevOpt1": "1 lubricator (Pulsarlube A)",
+    "autoNumDevOpt2": "2 lubricators (Pulsarlube A & Pulsarlube B)",
+    "autoNumDevOpt3": "3 lubricators (Pulsarlube A, B & C)",
+    "autoNumDevOpt4": "4 lubricators (Pulsarlube A, B, C & D)",
+    "roiNetYearlySavingTitle": "Structural Annual Savings",
+    "roiFromYear2": "From Year 2",
+    "roiYear1NetTitle": "Net Result Year 1",
+    "roiInclInstall": "Including initial installation",
+    "roiPaybackTitle": "Payback Period (ROI)",
+    "roiPaybackSubtitle": "Investment payback period",
+    "roiSavingsAfter": "Savings after",
+    "roiImportantNoteHeader": "Important note:",
+    "roiImportantNoteText": "The calculation above reflects solely the direct transition from manual to automatic lubrication. In practice, however, the greatest financial and operational benefit arises from increased operational reliability (higher output), extended component service life (fewer spare parts), and a substantial reduction in overhaul hours.",
+    "photoLibraryBadge": "Photo library",
+    "photoLibraryTitle": "📷 Photo library",
+    "photoLibrarySubtitle": "Upload and manage up to 20 photos of the machine, bearings, or lubrication points with an optional description.",
+    "btnPhotoFolders": "Folders",
+    "btnAddPhotos": "➕ Add photos",
+    "btnClose": "Close",
+    "noPhotosYet": "No photos uploaded yet.",
+    "noPhotosHint": "Click \"➕ Add photos\" above to add up to 20 photos.",
+    "photoLabel": "Photo",
+    "enlargeLabel": "🔍 Enlarge",
+    "clickToEnlarge": "Click to enlarge 🔍",
+    "addDescPlaceholder": "Add description...",
+    "deletePhotoTitle": "Delete",
+    "autoNumDevicesLabel": "Number of Pulsarlube lubricators to install:",
+    "autoNumDevicesHint": "Distribute the bearings to be lubricated across one or more lubricators (e.g. 1 lubricator feeding 4 bearings and 1 lubricator feeding 2 bearings).",
+    "autoRecHeader": "RECOMMENDED LUBRICATOR SETTING",
+    "btnApplyRec": "Apply recommendation",
+    "autoCalcHeaderTitle": "Relubrication Interval & Dosage for 1 Bearing",
+    "labelNumBearings": "Number of bearings to lubricate",
+    "autoDialSetting": "Lubricator dial setting:",
+    "autoTheoCalculated": "• Theoretically calculated:",
+    "autoVolHeader1": "LUBRICANT VOLUME (FOR 1 BEARING)",
+    "autoDailyVol1": "Calculated Daily Lubricant Volume (for 1 bearing):",
+    "autoMonthlyVol1": "Calculated Monthly Lubricant Volume (for 1 bearing):",
+    "autoYearlyVol1": "Calculated Annual Lubricant Volume (for 1 bearing):",
+    "descSinglePoint": "The <strong>Interflon Single Point Lubricator</strong> provides continuous, automated lubrication of your bearings. This prevents under- and over-lubrication and significantly extends the service life of your rotating equipment.",
+    "descPulsarlubeM2": "The <strong>Pulsarlube M2</strong> is an electromechanical automatic lubricator that <strong>lubricates continuously 24/7</strong>, controlled by an internal microprocessor and positive displacement pump. This guarantees highly accurate and consistent grease dispensing.",
+    "descPulsarlubeMsp": "The <strong>Pulsarlube MSP</strong> is an externally powered electromechanical automatic lubricator. The unit operates synchronously with the machine and dispenses grease solely during active operating hours of the installation.",
+    "descPulsarlubeMspAc": "The <strong>Pulsarlube MSP AC</strong> is an AC externally powered electromechanical automatic lubricator. The unit operates synchronously with the machine and dispenses grease solely during active operating hours of the installation.",
+    "descPulsarlubeMspDc": "The <strong>Pulsarlube MSP DC</strong> is a DC externally powered electromechanical automatic lubricator. The unit operates synchronously with the machine and dispenses grease solely during active operating hours of the installation.",
+    "descPulsarlubePlc": "The <strong>Pulsarlube PLC</strong> is an advanced, externally controlled electromechanical lubricator driven directly by the <strong>machine's PLC control system</strong>. The unit dispenses grease with high precision exclusively during active machine runtime.",
+    "roiTitle": "ROI Automation",
+    "roiSyncLabel": "Synchronized with Automation",
+    "roiCalculatedGreaseCons": "Calculated Grease Consumption",
+    "roiPerYear": "year",
+    "roiLifetimeExtensionLabel": "Service life extension:",
+    "roiLifetimeInfoText": "Switching from manual to automatic lubrication typically extends bearing service life by 50% to 300% in practice (a factor of 1.5 to 4). In heavy-duty, contaminated, or continuously operating applications, service life can even increase by a factor of 4 to 8. <span style=\"color: #64748b; font-size: 11px; font-style: italic;\">(Source: SKF Reliability Systems & Noria Machinery Lubrication field studies / ISO 15243)</span>",
+    "roiManualCardTitle": "Manual Lubrication",
+    "roiManualWithInterflonSubtext": "With Interflon product (annual basis)",
+    "roiManualWithCurrentSubtext": "With current product (annual basis)",
+    "roiOptionManualInterflon": "Manual lubrication with Interflon product",
+    "roiOptionManualCurrent": "Manual lubrication with current product",
+    "roiLabelYearlyCons": "Annual grease consumption:",
+    "roiLabelPricePerLiter": "Grease price per liter:",
+    "roiLabelYearlyGreaseCost": "Annual grease cost:",
+    "roiLabelTotalBeurten": "Total bearing relubrications/year:",
+    "roiLabelTimePerBeurt": "Time per relubrication (minutes):",
+    "roiLabelHourlyRate": "Technician hourly rate:",
+    "roiLabelYearlyLaborCost": "Annual labor cost:",
+    "roiLabelRepairTime": "Overhaul labor cost (annual):",
+    "roiLabelPartsCost": "Spare parts material cost (annual):",
+    "roiLabelDowntimeCost": "Downtime cost (annual):",
+    "roiTotalManualTitle": "Total Annual Cost (Manual)",
+    "roiAutoCardTitle": "Automatic Lubrication",
+    "roiAutoCardSubtext": "With selected lubricator (annual basis)",
+    "roiLabelChosenDevice": "Selected lubricator:",
+    "roiLabelCartridgesCons": "Cartridge consumption/year:",
+    "roiLabelEmptyDevicePrice": "Empty lubricator price:",
+    "roiIncludedText": "Included",
+    "roiLabelPricePerPack": "Price per cartridge / service pack:",
+    "roiLabelYearlyPacksCost": "Annual cartridge cost:",
+    "roiLabelInstallKit": "Pulsarlube installation kit:",
+    "roiLabelDividerBlocks": "Divider block(s):",
+    "roiLabelCartridgeChangeLabor": "Cartridge replacement labor cost:",
+    "roiYear1Total": "Year 1 Total",
+    "roiYear2PlusRecurring": "Year 2+ Recurring",
+    "roiFinancialAnalysisSubtitle": "Direct comparison of manual labor & grease vs. automatic lubrication system",
+    "chainDosageOverviewTitle": "Periodic Lubrication Flow Rate Overview",
+    "chainAppMethodLabel": "Application method",
+    "chainAppManual": "Manual with brush / oil can",
+    "chainAppAuto": "Automatic lubrication (Maximum efficiency)",
+    "chainAppAerosol": "Aerosol spray can (Lube Spray)",
+    "descChainAppMethod": "Determines the actual practical consumption per lubrication pass, including wetting and run-off losses.",
+    "chainRealPassTitle": "Actual Volume per Lubrication Pass",
     roiLabelManualLifetime: "Bearing lifetime:",
     roiLabelAutoLifetime: "Bearing lifetime:",
     "devicePulsarlubePlc": "Pulsarlube PLC (Central Control)",
@@ -8354,6 +8441,93 @@ const TRANSLATIONS = {
     propAttachmentReminder: "Don't forget to attach the PDF report and/or quotation to the email!"
   },
   fr: {
+    "autoNumDevOpt1": "1 graisseur automatique (Pulsarlube A)",
+    "autoNumDevOpt2": "2 graisseurs automatiques (Pulsarlube A & Pulsarlube B)",
+    "autoNumDevOpt3": "3 graisseurs automatiques (Pulsarlube A, B & C)",
+    "autoNumDevOpt4": "4 graisseurs automatiques (Pulsarlube A, B, C & D)",
+    "roiNetYearlySavingTitle": "Économie Annuelle Structurelle",
+    "roiFromYear2": "À partir de l'Année 2",
+    "roiYear1NetTitle": "Résultat Net Année 1",
+    "roiInclInstall": "Installation initiale incluse",
+    "roiPaybackTitle": "Délai d'amortissement (ROI)",
+    "roiPaybackSubtitle": "Délai d'amortissement de l'investissement",
+    "roiSavingsAfter": "Économie après",
+    "roiImportantNoteHeader": "Note importante :",
+    "roiImportantNoteText": "Le calcul ci-dessus reflète uniquement la transition directe du graissage manuel vers la lubrification automatique. En pratique, le principal avantage financier et opérationnel réside toutefois dans une fiabilité accrue des équipements (rendement supérieur), une durée de vie prolongée des composants (moins de pièces de rechange) et une réduction considérable des heures de révision.",
+    "photoLibraryBadge": "Photothèque",
+    "photoLibraryTitle": "📷 Photothèque",
+    "photoLibrarySubtitle": "Téléversez et gérez jusqu'à 20 photos de la machine, des roulements ou des points de graissage avec une description facultative.",
+    "btnPhotoFolders": "Dossiers",
+    "btnAddPhotos": "➕ Ajouter des photos",
+    "btnClose": "Fermer",
+    "noPhotosYet": "Aucune photo disponible pour le moment.",
+    "noPhotosHint": "Cliquez ci-dessus sur « ➕ Ajouter des photos » pour ajouter jusqu'à 20 photos.",
+    "photoLabel": "Photo",
+    "enlargeLabel": "🔍 Agrandir",
+    "clickToEnlarge": "Cliquer pour agrandir 🔍",
+    "addDescPlaceholder": "Ajouter une description...",
+    "deletePhotoTitle": "Supprimer",
+    "autoNumDevicesLabel": "Nombre de graisseurs automatiques Pulsarlube à installer :",
+    "autoNumDevicesHint": "Répartissez les roulements à lubrifier sur un ou plusieurs graisseurs automatiques (par exemple 1 graisseur pour 4 roulements et 1 graisseur pour 2 roulements).",
+    "autoRecHeader": "RÉGLAGE RECOMMANDÉ SUR LE GRAISSEUR",
+    "btnApplyRec": "Appliquer la recommandation",
+    "autoCalcHeaderTitle": "Intervalle de regraissage & Dosage pour 1 roulement",
+    "labelNumBearings": "Nombre de roulements à lubrifier",
+    "autoDialSetting": "Position de réglage du sélecteur rotatif :",
+    "autoTheoCalculated": "• Calculé théoriquement :",
+    "autoVolHeader1": "VOLUME DE LUBRIFIANT (POUR 1 ROULEMENT)",
+    "autoDailyVol1": "Volume de lubrifiant journalier calculé (pour 1 roulement) :",
+    "autoMonthlyVol1": "Volume de lubrifiant mensuel calculé (pour 1 roulement) :",
+    "autoYearlyVol1": "Volume de lubrifiant annuel calculé (pour 1 roulement) :",
+    "descSinglePoint": "Le <strong>Interflon Single Point Lubricator</strong> assure une lubrification continue et automatisée de vos roulements. Cela évite la sous-lubrification et la sur-lubrification et prolonge considérablement la durée de vie de vos équipements tournants.",
+    "descPulsarlubeM2": "Le <strong>Pulsarlube M2</strong> est un graisseur automatique électromécanique assurant une <strong>lubrification continue 24h/24 et 7j/7</strong>, pilotée par un microprocesseur et une pompe internes. Cela garantit un dosage de graisse extrêmement précis et constant.",
+    "descPulsarlubeMsp": "Le <strong>Pulsarlube MSP</strong> est un graisseur automatique électromécanique à alimentation externe. L'appareil fonctionne de manière synchrone avec la machine et ne distribue de la graisse que pendant les heures de fonctionnement effectives de l'installation.",
+    "descPulsarlubeMspAc": "Le <strong>Pulsarlube MSP AC</strong> est un graisseur automatique électromécanique à alimentation externe en courant alternatif (AC). L'appareil fonctionne de manière synchrone avec la machine et ne distribue de la graisse que pendant les heures de fonctionnement effectives de l'installation.",
+    "descPulsarlubeMspDc": "Le <strong>Pulsarlube MSP DC</strong> est un graisseur automatique électromécanique à alimentation externe en courant continu (DC). L'appareil fonctionne de manière synchrone avec la machine et ne distribue de la graisse que pendant les heures de fonctionnement effectives de l'installation.",
+    "descPulsarlubePlc": "Le <strong>Pulsarlube PLC</strong> est un graisseur automatique électromécanique avancé à commande externe, piloté directement par l'<strong>automate programmable (PLC) de la machine</strong>. L'appareil dose la graisse avec une extrême précision uniquement pendant le temps de marche effectif de la machine.",
+    "roiTitle": "ROI Automatisation",
+    "roiSyncLabel": "Synchronisé avec l'Automatisation",
+    "roiCalculatedGreaseCons": "Consommation de graisse calculée",
+    "roiPerYear": "an",
+    "roiLifetimeExtensionLabel": "Prolongation de la durée de vie :",
+    "roiLifetimeInfoText": "Le passage d'un graissage manuel à une lubrification automatique prolonge généralement la durée de vie des roulements de 50 % à 300 % en pratique (un facteur de 1,5 à 4). Dans les applications fortement chargées, contaminées ou fonctionnant en continu, la durée de vie peut même être multipliée par un facteur de 4 à 8. <span style=\"color: #64748b; font-size: 11px; font-style: italic;\">(Source : Études de terrain SKF Reliability Systems & Noria Machinery Lubrication / ISO 15243)</span>",
+    "roiManualCardTitle": "Graissage Manuel",
+    "roiManualWithInterflonSubtext": "Avec produit Interflon (base annuelle)",
+    "roiManualWithCurrentSubtext": "Avec produit actuel (base annuelle)",
+    "roiOptionManualInterflon": "Graissage manuel avec produit Interflon",
+    "roiOptionManualCurrent": "Graissage manuel avec produit actuel",
+    "roiLabelYearlyCons": "Consommation annuelle de graisse :",
+    "roiLabelPricePerLiter": "Prix de la graisse par litre :",
+    "roiLabelYearlyGreaseCost": "Coût annuel de la graisse :",
+    "roiLabelTotalBeurten": "Total des regraissages de roulements/an :",
+    "roiLabelTimePerBeurt": "Temps par regraissage (minutes) :",
+    "roiLabelHourlyRate": "Taux horaire du technicien :",
+    "roiLabelYearlyLaborCost": "Coût annuel de main-d'œuvre :",
+    "roiLabelRepairTime": "Coût main-d'œuvre révision (annuel) :",
+    "roiLabelPartsCost": "Coût matériel pièces de rechange (annuel) :",
+    "roiLabelDowntimeCost": "Coût d'arrêt de production (annuel) :",
+    "roiTotalManualTitle": "Coût Annuel Total (Manuel)",
+    "roiAutoCardTitle": "Lubrification Automatique",
+    "roiAutoCardSubtext": "Avec le graisseur automatique sélectionné (base annuelle)",
+    "roiLabelChosenDevice": "Graisseur automatique sélectionné :",
+    "roiLabelCartridgesCons": "Consommation de cartouches/an :",
+    "roiLabelEmptyDevicePrice": "Prix du graisseur automatique vide :",
+    "roiIncludedText": "Inclus",
+    "roiLabelPricePerPack": "Prix par cartouche / pack de service :",
+    "roiLabelYearlyPacksCost": "Coût annuel des cartouches :",
+    "roiLabelInstallKit": "Kit d'installation Pulsarlube :",
+    "roiLabelDividerBlocks": "Bloc(s) répartiteur(s) :",
+    "roiLabelCartridgeChangeLabor": "Coût main-d'œuvre remplacement cartouches :",
+    "roiYear1Total": "Total Année 1",
+    "roiYear2PlusRecurring": "Année 2+ Récurrent",
+    "roiFinancialAnalysisSubtitle": "Comparaison directe main-d'œuvre & graisse manuelle vs. système de graissage automatique",
+    "chainDosageOverviewTitle": "Aperçu du débit de lubrification périodique",
+    "chainAppMethodLabel": "Méthode d'application",
+    "chainAppManual": "Manuelle au pinceau / à la burette d'huile",
+    "chainAppAuto": "Lubrification automatique (Efficacité maximale)",
+    "chainAppAerosol": "Aérosol / Spray (Lube Spray)",
+    "descChainAppMethod": "Détermine la consommation pratique réelle par cycle de lubrification, incluant le mouillage et les pertes par égouttement.",
+    "chainRealPassTitle": "Volume réel par cycle de lubrification",
     roiLabelManualLifetime: "Durée de vie roulement :",
     roiLabelAutoLifetime: "Durée de vie roulement :",
     "devicePulsarlubePlc": "Pulsarlube PLC (Commande Centralisée)",
@@ -8753,7 +8927,7 @@ const TRANSLATIONS = {
     resTempFactorLabel: "Facteur de température (Tt)",
     resIntervalLabel: "Intervalle de Lubrification Corrigé (FC)",
     resCoefCLabel: "Coefficient C",
-    techBadge: "Technical data",
+    techBadge: "Données techniques",
     techTitle: "Données Techniques",
     techSubtitle: "Saisissez ici les détails techniques de l'application. Ceux-ci sont enregistrés sur cet appareil et affichés sur les rapports d'exportation.",
     techMachineLabel: "Machine",
@@ -8770,8 +8944,8 @@ const TRANSLATIONS = {
     resIntervalMicPolLabel: "Intervalle de lubrification avec la technologie Interflon MicPol®",
     pdfMicPolFactorLabel: "Facteur de conversion vers Interflon MicPol®",
     pdfIntervalMicPol: "Intervalle de lubrification avec Interflon MicPol®",
-    refillVolumeTitle: "Volume de Relubrification (Refills)",
-    resRefillDesc: "Quantité de relubrification (D x B x C)",
+    refillVolumeTitle: "Volume de Regraissage (Appoints)",
+    resRefillDesc: "Quantité de regraissage (D x B x C)",
     resStrokesDesc: "Pompe à graisse (2g/coup)",
     densityInfoTitle: "Infos de Densité :",
     densityInfoTextPre: "La graisse sélectionnée a une densité de",
@@ -8897,43 +9071,102 @@ const TRANSLATIONS = {
   }
 };
 
+if (typeof window !== "undefined") {
+  window.TRANSLATIONS = TRANSLATIONS;
+}
+
 function translateBearingType(typeStr) {
   if (!typeStr) return "-";
-  lang = currentLang || "nl";
+  const lang = currentLang || "nl";
   if (TRANSLATIONS[lang] && TRANSLATIONS[lang][typeStr]) {
     return TRANSLATIONS[lang][typeStr];
   }
-  return typeStr;
+  return (typeof window !== "undefined" && typeof window.__t === "function") ? window.__t(typeStr, lang) : typeStr;
 }
 
 function changeLanguage(lang) {
-  lang = "nl";
-  localStorage.setItem("bearing_calc_lang", "nl");
-  localStorage.setItem("app_field_langSelect", "nl");
-  currentLang = "nl";
+  if (lang !== "en" && lang !== "fr" && lang !== "nl") {
+    lang = "nl";
+  }
+  try {
+    localStorage.setItem("bearing_calc_lang", lang);
+    localStorage.setItem("app_field_langSelect", lang);
+  } catch (e) {}
+  currentLang = lang;
+  if (typeof window !== "undefined") window.currentLang = lang;
 
   const langSelect = document.getElementById("langSelect");
-  if (langSelect) langSelect.value = "nl";
+  if (langSelect) langSelect.value = lang;
+
+  if (typeof document !== "undefined") {
+    if (document.documentElement) document.documentElement.setAttribute("lang", lang);
+    document.querySelectorAll("[data-lang-choice]").forEach(btn => {
+      const active = btn.getAttribute("data-lang-choice") === lang;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+  }
+
+  const dict = TRANSLATIONS[lang] || TRANSLATIONS["nl"] || {};
+  const nlDict = TRANSLATIONS["nl"] || {};
 
   document.querySelectorAll("[data-i18n]").forEach(el => {
     const key = el.getAttribute("data-i18n");
-    if (TRANSLATIONS["nl"] && TRANSLATIONS["nl"][key]) {
-      if (key === "estimatedNote" || key === "legalDisclaimerText" || (TRANSLATIONS[lang] && TRANSLATIONS[lang][key] && TRANSLATIONS[lang][key].includes("<"))) {
-        el.innerHTML = TRANSLATIONS["nl"][key];
+    const val = dict[key] || nlDict[key];
+    if (val !== undefined) {
+      if (key === "estimatedNote" || key === "legalDisclaimerText" || val.includes("<")) {
+        el.innerHTML = val;
       } else {
-        el.textContent = TRANSLATIONS["nl"][key];
+        el.textContent = val;
       }
     }
   });
 
-  if (typeof renderAutoDevicesUI === "function") renderAutoDevicesUI();
-  if (typeof updateRoiAutomationPage === "function") updateRoiAutomationPage();
-  if (typeof updatePhotoBadgeCounter === "function") updatePhotoBadgeCounter();
+  document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+    const pKey = el.getAttribute("data-i18n-placeholder");
+    const val = dict[pKey] || nlDict[pKey];
+    if (val !== undefined) {
+      el.setAttribute("placeholder", val);
+      el.__lastAttr_placeholder = val;
+    }
+  });
+
+  document.querySelectorAll("[data-i18n-label]").forEach(el => {
+    const lKey = el.getAttribute("data-i18n-label");
+    const val = dict[lKey] || nlDict[lKey];
+    if (val !== undefined) {
+      el.setAttribute("label", val);
+      el.__lastAttr_label = val;
+    }
+  });
+
+  if (typeof activeBearing !== "undefined" && activeBearing && activeBearing.designation) {
+    if (typeof loadBearingDetails === "function") {
+      try { loadBearingDetails(activeBearing.designation); } catch (e) {}
+    }
+    if (typeof updateCalculatorFields === "function") {
+      try { updateCalculatorFields(); } catch (e) {}
+    }
+  }
+
+  if (typeof calculateGrease === "function") { try { calculateGrease(); } catch (e) {} }
+  if (typeof calculateChainGrease === "function") { try { calculateChainGrease(); } catch (e) {} }
+  if (typeof calculateChainAutomation === "function") { try { calculateChainAutomation(); } catch (e) {} }
+  if (typeof renderAutoDevicesUI === "function") { try { renderAutoDevicesUI(); } catch (e) {} }
+  if (typeof updateRoiAutomationPage === "function") { try { updateRoiAutomationPage(); } catch (e) {} }
+  if (typeof updatePhotoBadgeCounter === "function") { try { updatePhotoBadgeCounter(); } catch (e) {} }
+  if (typeof loadClientDetails === "function") { try { loadClientDetails(); } catch (e) {} }
+  if (typeof loadTechDetails === "function") { try { loadTechDetails(); } catch (e) {} }
+  if (typeof loadOperatorDetails === "function") { try { loadOperatorDetails(); } catch (e) {} }
   if (typeof refreshSurveyBearingsList === "function") {
     const wrapper = document.getElementById("surveyBearingSelectWrapper");
     if (wrapper && wrapper.style.display !== "none") {
       refreshSurveyBearingsList(false);
     }
+  }
+  if (typeof syncAllAutoCustomDropdowns === "function") { try { syncAllAutoCustomDropdowns(); } catch (e) {} }
+  if (typeof window !== "undefined" && typeof window.__applyI18nToDOM === "function") {
+    window.__applyI18nToDOM(document.body);
   }
 }
 
@@ -12902,7 +13135,9 @@ function renderBearingPdfPage1(doc, opts = {}) {
         ]);
         params.push([
           currentLang === "nl" ? "Nasmeerpositie" : currentLang === "en" ? "Relubrication position" : "Position de relubrification",
-          snlRelubVal === "side" ? (currentLang === "nl" ? "Zijkant behuizing (+60%)" : "Housing side (+60%)") : (currentLang === "nl" ? "Centraal (W33 groef)" : "Central (W33 groove)")
+          snlRelubVal === "side"
+            ? (currentLang === "nl" ? "Zijkant behuizing (+60%)" : currentLang === "fr" ? "Côté palier (+60%)" : "Housing side (+60%)")
+            : (currentLang === "nl" ? "Centraal (W33 groef)" : currentLang === "fr" ? "Central (rainure W33)" : "Central (W33 groove)")
         ]);
       }
 
@@ -16530,7 +16765,7 @@ function updateChainCalculatorFields() {
 }
 
 function calculateChainGrease() {
-  const isEnglish = typeof currentLang !== "undefined" && currentLang === "en";
+  const isEnglish = false;
   if (typeof CHAINS_DB !== "undefined" && Array.isArray(CHAINS_DB) && CHAINS_DB.length > 0 && !activeChain) {
     activeChain = CHAINS_DB[3] || CHAINS_DB[0];
   }
