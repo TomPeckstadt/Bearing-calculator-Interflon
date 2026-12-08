@@ -3520,8 +3520,11 @@ function onSurveyBearingSelected(selectEl) {
   });
 
   // --- Punt 6: Huidig smeermiddel (Merk & Type) (Smeercalculatie & Opbrengstmodel) ---
-  const curLube = (sec2.q11 && sec2.q11.trim() !== '') ? sec2.q11.trim() :
-                  (bRec.smeermiddel && bRec.smeermiddel !== '-' ? bRec.smeermiddel.trim() : '');
+  const rawCurLube = (sec2.q11 && sec2.q11.trim() !== '') ? sec2.q11.trim() :
+                     (bRec.smeermiddel && bRec.smeermiddel !== '-' ? bRec.smeermiddel.trim() : '');
+  const curLube = (typeof resolveEffectiveCurrentGreaseName === "function")
+    ? resolveEffectiveCurrentGreaseName(targetLetter, rawCurLube)
+    : rawCurLube;
   if (curLube) {
     const techProdIn = document.getElementById("techProductInput");
     if (techProdIn) techProdIn.value = curLube;
@@ -4333,8 +4336,11 @@ function syncAllQuestionnaireDataToCalculator(data, explicitTargetLetter) {
       }
     }
 
-    const curLube = (sec2.q11 && sec2.q11.trim() !== '') ? sec2.q11.trim() :
-                    (bRec.smeermiddel && bRec.smeermiddel !== '-' ? bRec.smeermiddel.trim() : '');
+    const rawCurLube = (sec2.q11 && sec2.q11.trim() !== '') ? sec2.q11.trim() :
+                       (bRec.smeermiddel && bRec.smeermiddel !== '-' ? bRec.smeermiddel.trim() : '');
+    const curLube = (typeof resolveEffectiveCurrentGreaseName === "function")
+      ? resolveEffectiveCurrentGreaseName(targetLetter, rawCurLube)
+      : rawCurLube;
     if (curLube) {
       const techProdIn = document.getElementById("techProductInput");
       if (techProdIn) techProdIn.value = curLube;
@@ -4854,8 +4860,11 @@ function importSurveyBearingToOpbrengstmodel(mode, explicitLetter, allowPrompt =
   }
 
   // --- Punt 6: Huidig smeermiddel (Merk & Type) ---
-  const curLube = (sec2.q11 && sec2.q11.trim() !== '') ? sec2.q11.trim() :
-                  (bRec.smeermiddel && bRec.smeermiddel !== '-' ? bRec.smeermiddel.trim() : '');
+  const rawCurLube = (sec2.q11 && sec2.q11.trim() !== '') ? sec2.q11.trim() :
+                     (bRec.smeermiddel && bRec.smeermiddel !== '-' ? bRec.smeermiddel.trim() : '');
+  const curLube = (typeof resolveEffectiveCurrentGreaseName === "function")
+    ? resolveEffectiveCurrentGreaseName(targetLetter, rawCurLube)
+    : rawCurLube;
   if (curLube) {
     const techProdIn = document.getElementById("techProductInput");
     if (techProdIn) techProdIn.value = curLube;
@@ -5408,6 +5417,7 @@ function handleSurveyBearingFileImport(event) {
         }
 
         const newSurveyMach = (data.general && (data.general.machineName || data.general.name)) || "";
+        try { localStorage.removeItem("manual_current_grease_overrides"); } catch(e) {}
         const curSurveyLsMach = localStorage.getItem("tech_machine") || "";
         if (newSurveyMach && curSurveyLsMach && newSurveyMach.trim().toLowerCase() !== curSurveyLsMach.trim().toLowerCase()) {
           const imgMach = localStorage.getItem("omAppImageMachine") || "";
@@ -5670,6 +5680,7 @@ try {
             // Only update interflon_questionnaire_full_data if ev.data is a QUESTIONNAIRE_IMPORTED event
             // Do NOT re-save questionnaire full data on CONFIG_UPDATED to avoid cross-tab storage echo loops with vragenlijst.html!
             if (ev.data.type === 'QUESTIONNAIRE_IMPORTED' && (ev.data.fullData || ev.data.data)) {
+              try { localStorage.removeItem("manual_current_grease_overrides"); } catch(e) {}
               const importedData = ev.data.fullData || ev.data.data;
               if (typeof safeSetStorage === 'function') {
                 safeSetStorage('interflon_questionnaire_full_data', JSON.stringify(importedData));
@@ -10218,6 +10229,18 @@ function switchPage(pageId) {
       const greaseSelect = document.getElementById("inputGrease");
       const activeGrease = (greaseSelect && greaseSelect.value) ? greaseSelect.value : (localStorage.getItem("active_interflon_grease") || "INTERFLON GREASE MP2/3");
       omP2NameEl.textContent = activeGrease;
+    }
+    const omP1NameEl = document.getElementById("omProdName1");
+    if (omP1NameEl && typeof resolveEffectiveCurrentGreaseName === "function") {
+      const effectiveP1 = resolveEffectiveCurrentGreaseName(curActiveSurveyL || null, omP1NameEl.textContent);
+      if (effectiveP1) {
+        omP1NameEl.textContent = effectiveP1;
+        const omTechP = document.getElementById("omTechProduct");
+        if (omTechP) omTechP.value = effectiveP1;
+        const techPIn = document.getElementById("techProductInput");
+        if (techPIn) techPIn.value = effectiveP1;
+        try { localStorage.setItem("tech_product", effectiveP1); } catch(e) {}
+      }
     }
     calculateTco();
     if (typeof refreshOmSurveyBearingsDropdown === "function") refreshOmSurveyBearingsDropdown();
@@ -18388,16 +18411,124 @@ function formatCurrentGreaseDisplayName(brandRaw, typeRaw) {
   return t || b || "";
 }
 
+function getActiveSurveyLetterForGreaseSync() {
+  const fromWin = (typeof window !== "undefined")
+    ? (window.currentActiveSurveyBearingLetter || window.currentSurveyBearingLetter || "")
+    : "";
+  if (fromWin) return String(fromWin).trim();
+  try {
+    const fromLs = localStorage.getItem("interflon_active_survey_letter");
+    if (fromLs) return String(fromLs).trim();
+  } catch (e) {}
+  return "";
+}
+
+function resolveEffectiveCurrentGreaseName(targetLetter, fallbackLube) {
+  try {
+    const rawMap = localStorage.getItem("manual_current_grease_overrides");
+    if (rawMap) {
+      const map = JSON.parse(rawMap) || {};
+      if (targetLetter) {
+        if (map[targetLetter]) return map[targetLetter];
+      } else if (map["__global__"]) {
+        return map["__global__"];
+      }
+    }
+    // Als er nog geen map-entry was maar de velden Huidig vet (Merk/Type) wel ingevuld staan voor het actieve lager
+    if (!(typeof window !== "undefined" && window.isGeneratingPdf)) {
+      const activeL = getActiveSurveyLetterForGreaseSync();
+      const syncedLetter = localStorage.getItem("current_grease_tco_synced_letter") || "";
+      if (!targetLetter || !activeL || (targetLetter === activeL && (!syncedLetter || syncedLetter === targetLetter))) {
+        const bEl = document.getElementById("currentGreaseBrand");
+        const tEl = document.getElementById("currentGreaseType");
+        const bVal = bEl ? bEl.value : (localStorage.getItem("current_grease_brand") || "");
+        const tVal = tEl ? tEl.value : (localStorage.getItem("current_grease_type") || "");
+        const combined = formatCurrentGreaseDisplayName(bVal, tVal);
+        if (combined) return combined;
+      }
+    }
+  } catch (e) {}
+  return fallbackLube || "";
+}
+
+function updateStoredQuestionnaireCurrentGrease(letter, fullProductName) {
+  const effLetter = letter || "A";
+  const patchSurveyObj = (obj) => {
+    if (!obj || typeof obj !== "object") return false;
+    let target = obj;
+    if (obj.fullData && typeof obj.fullData === "object") target = obj.fullData;
+    else if (obj.questionnaire && typeof obj.questionnaire === "object") target = obj.questionnaire;
+    else if (obj.data && typeof obj.data === "object") target = obj.data;
+
+    let changed = false;
+    if (target.bearingDataMapSec2 && typeof target.bearingDataMapSec2 === "object") {
+      if (!target.bearingDataMapSec2[effLetter]) target.bearingDataMapSec2[effLetter] = {};
+      target.bearingDataMapSec2[effLetter].q11 = fullProductName;
+      changed = true;
+    }
+    if (Array.isArray(target.bearings)) {
+      const bItem = target.bearings.find(x => x && x.letter === effLetter);
+      if (bItem) {
+        bItem.smeermiddel = fullProductName;
+        changed = true;
+      }
+    }
+    return changed;
+  };
+
+  try {
+    if (typeof window !== "undefined") {
+      if (window.latestSurveyFullData) patchSurveyObj(window.latestSurveyFullData);
+      if (Array.isArray(window.latestSurveyBearings)) {
+        const bItem = window.latestSurveyBearings.find(x => x && x.letter === effLetter);
+        if (bItem) bItem.smeermiddel = fullProductName;
+      }
+    }
+    ["interflon_questionnaire_full_data", "interflon_last_questionnaire_data", "interflon_survey_raster_config"].forEach(lsKey => {
+      const raw = localStorage.getItem(lsKey);
+      if (!raw) return;
+      try {
+        const parsed = JSON.parse(raw);
+        if (patchSurveyObj(parsed)) {
+          const serialized = JSON.stringify(parsed);
+          if (lsKey === "interflon_questionnaire_full_data" || lsKey === "interflon_last_questionnaire_data") {
+            if (typeof window !== "undefined") window.__lastProcessedQuestionnaireStorageValue = serialized;
+          }
+          localStorage.setItem(lsKey, serialized);
+        }
+      } catch (e) {}
+    });
+  } catch (e) {}
+}
+
 function syncCurrentGreaseToTcoProduct(brandRaw, typeRaw) {
   if (typeof window !== "undefined" && window.isGeneratingPdf) return;
   const fullProductName = formatCurrentGreaseDisplayName(brandRaw, typeRaw);
+  const activeLetter = getActiveSurveyLetterForGreaseSync();
 
   try {
     localStorage.setItem("tech_product", fullProductName);
     localStorage.setItem("app_field_techProductInput", fullProductName);
     localStorage.setItem("app_field_omTechProduct", fullProductName);
     localStorage.setItem("current_grease_tco_synced", fullProductName);
+    localStorage.setItem("current_grease_tco_synced_letter", activeLetter || "A");
+
+    const rawOverrides = localStorage.getItem("manual_current_grease_overrides");
+    const overrides = rawOverrides ? (JSON.parse(rawOverrides) || {}) : {};
+    if (fullProductName) {
+      overrides["__global__"] = fullProductName;
+      if (activeLetter) overrides[activeLetter] = fullProductName;
+      else overrides["A"] = fullProductName;
+    } else {
+      delete overrides["__global__"];
+      if (activeLetter) delete overrides[activeLetter];
+    }
+    localStorage.setItem("manual_current_grease_overrides", JSON.stringify(overrides));
   } catch (e) {}
+
+  if (fullProductName) {
+    updateStoredQuestionnaireCurrentGrease(activeLetter || "A", fullProductName);
+  }
 
   const techProdEl = document.getElementById("techProductInput");
   if (techProdEl) techProdEl.value = fullProductName;
@@ -18556,8 +18687,8 @@ function initCurrentGreaseLookupUI() {
     }
   } catch (e) {}
 
-  // Indien reeds een Merk/Type ingevuld stond dat nog niet naar TCO gesynchroniseerd was, meteen bijwerken
-  if ((savedBrand || savedType) && localStorage.getItem("current_grease_tco_synced") === null) {
+  // Synchroniseer bij opstarten meteen reeds ingevuld Merk/Type naar TCO en vragenlijst-override
+  if (savedBrand || savedType) {
     setTimeout(() => {
       syncCurrentGreaseToTcoProduct(brandEl.value, typeEl.value);
     }, 60);
