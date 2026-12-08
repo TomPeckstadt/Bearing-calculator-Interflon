@@ -336,31 +336,44 @@
     const pdfApi = window.jspdf && window.jspdf.jsPDF && window.jspdf.jsPDF.API;
     if (!pdfApi || pdfApi.__i18nHooked) return;
     pdfApi.__i18nHooked = true;
-    const origText = pdfApi.text;
-    const origSplit = pdfApi.splitTextToSize;
-    const origWidth = pdfApi.getTextWidth;
-    pdfApi.text = function(text, x, y, options, transform) {
-      if (window.currentLang && window.currentLang !== "nl") {
-        if (typeof text === "string") text = translateString(text, window.currentLang);
-        else if (Array.isArray(text)) text = text.map(function(line) { return typeof line === "string" ? translateString(line, window.currentLang) : line; });
+    const hookInstance = function(target) {
+      if (!target || target.__i18nInstanceHooked) return;
+      target.__i18nInstanceHooked = true;
+      const origText = target.text;
+      const origSplit = target.splitTextToSize;
+      const origWidth = target.getTextWidth;
+      if (typeof origText === "function") {
+        target.text = function(text, x, y, options, transform) {
+          if (window.currentLang && window.currentLang !== "nl") {
+            if (typeof text === "string") text = translateString(text, window.currentLang);
+            else if (Array.isArray(text)) text = text.map(function(line) { return typeof line === "string" ? translateString(line, window.currentLang) : line; });
+          }
+          return origText.call(this, text, x, y, options, transform);
+        };
       }
-      return origText.call(this, text, x, y, options, transform);
+      if (typeof origSplit === "function") {
+        target.splitTextToSize = function(text, maxlen, options) {
+          if (window.currentLang && window.currentLang !== "nl" && typeof text === "string") {
+            text = translateString(text, window.currentLang);
+          }
+          return origSplit.call(this, text, maxlen, options);
+        };
+      }
+      if (typeof origWidth === "function") {
+        target.getTextWidth = function(text) {
+          if (window.currentLang && window.currentLang !== "nl" && typeof text === "string") {
+            text = translateString(text, window.currentLang);
+          }
+          return origWidth.call(this, text);
+        };
+      }
     };
-    if (origSplit) {
-      pdfApi.splitTextToSize = function(text, maxlen, options) {
-        if (window.currentLang && window.currentLang !== "nl" && typeof text === "string") {
-          text = translateString(text, window.currentLang);
-        }
-        return origSplit.call(this, text, maxlen, options);
-      };
-    }
-    if (origWidth) {
-      pdfApi.getTextWidth = function(text) {
-        if (window.currentLang && window.currentLang !== "nl" && typeof text === "string") {
-          text = translateString(text, window.currentLang);
-        }
-        return origWidth.call(this, text);
-      };
+    if (Array.isArray(pdfApi.events)) {
+      pdfApi.events.push(["initialized", function() {
+        hookInstance(this);
+      }]);
+    } else {
+      hookInstance(pdfApi);
     }
   }
 
