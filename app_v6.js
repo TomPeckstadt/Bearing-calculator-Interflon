@@ -7799,6 +7799,13 @@ const TRANSLATIONS = {
     pricelistModalSubtitle: "Selecteer de gewenste verpakking en afnamehoeveelheid. De literprijs wordt automatisch berekend.",
     noPackagesFound: "Geen verpakkingen gevonden voor dit product.",
     btnCheckCompatibility: "Check compatibiliteit",
+    btnShowCompatibleGreases: "Compatibele Interflon vetten",
+    currentGreaseSectionTitle: "Huidig vet",
+    currentGreaseBrandLabel: "Merk",
+    currentGreaseTypeLabel: "Type",
+    compatModalTitle: "Compatibiliteit Interflon Vetten",
+    compatMetalSoapTitle: "Uitzonderingsregel bij niet-compatibele metaalzeep-verdikkers (5 voorwaarden)",
+    btnViewFullPdfTable: "Bekijk volledige PDF-kruistabel",
     pdfViewerTitle: "Vetten Compatibiliteitstabel",
     bearingStatusTitle: "Lager Status & Smering",
     btnProductInfo: "Ga naar productinfo",
@@ -8428,6 +8435,13 @@ const TRANSLATIONS = {
     pricelistModalSubtitle: "Select the desired packaging and order quantity. The price per liter will be calculated automatically.",
     noPackagesFound: "No packaging found for this product.",
     btnCheckCompatibility: "Check compatibility",
+    btnShowCompatibleGreases: "Compatible Interflon greases",
+    currentGreaseSectionTitle: "Current grease",
+    currentGreaseBrandLabel: "Brand",
+    currentGreaseTypeLabel: "Type",
+    compatModalTitle: "Interflon Grease Compatibility",
+    compatMetalSoapTitle: "Exception rule for incompatible metal soap thickeners (5 conditions)",
+    btnViewFullPdfTable: "View full PDF cross-reference table",
     pdfViewerTitle: "Grease Compatibility Table",
     bearingStatusTitle: "Bearing Status & Lubrication",
     btnProductInfo: "Go to product info",
@@ -9057,6 +9071,13 @@ const TRANSLATIONS = {
     pricelistModalSubtitle: "Sélectionnez l'emballage souhaité et la quantité commandée. Le prix au litre sera calculé automatiquement.",
     noPackagesFound: "Aucun emballage trouvé pour ce produit.",
     btnCheckCompatibility: "Vérifier la compatibilité",
+    btnShowCompatibleGreases: "Graisses Interflon compatibles",
+    currentGreaseSectionTitle: "Graisse actuelle",
+    currentGreaseBrandLabel: "Marque",
+    currentGreaseTypeLabel: "Type",
+    compatModalTitle: "Compatibilité des Graisses Interflon",
+    compatMetalSoapTitle: "Règle d'exception pour épaississants au savon métallique incompatibles (5 conditions)",
+    btnViewFullPdfTable: "Voir le tableau PDF complet",
     pdfViewerTitle: "Tableau de compatibilité des graisses",
     bearingStatusTitle: "Statut du Roulement & Lubrification",
     btnProductInfo: "Aller aux infos produit",
@@ -9158,6 +9179,11 @@ function changeLanguage(lang) {
   if (typeof loadClientDetails === "function") { try { loadClientDetails(); } catch (e) {} }
   if (typeof loadTechDetails === "function") { try { loadTechDetails(); } catch (e) {} }
   if (typeof loadOperatorDetails === "function") { try { loadOperatorDetails(); } catch (e) {} }
+  if (typeof refreshCurrentGreasePlaceholdersAndLabels === "function") { try { refreshCurrentGreasePlaceholdersAndLabels(); } catch (e) {} }
+  const cgModal = document.getElementById("currentGreaseCompatModal");
+  if (cgModal && !cgModal.classList.contains("hidden") && typeof renderCurrentGreaseCompatModal === "function") {
+    try { renderCurrentGreaseCompatModal(); } catch (e) {}
+  }
   if (typeof refreshSurveyBearingsList === "function") {
     const wrapper = document.getElementById("surveyBearingSelectWrapper");
     if (wrapper && wrapper.style.display !== "none") {
@@ -9334,6 +9360,11 @@ document.addEventListener("DOMContentLoaded", () => {
   // Initialiseer SNL-lagerhuizen dropdown
   if (typeof initSnlDropdown === "function") {
     initSnlDropdown();
+  }
+
+  // Initialiseer 'Huidig vet' (Merk + Type -> automatische TDS/web verdikker-detectie)
+  if (typeof initCurrentGreaseLookupUI === "function") {
+    initCurrentGreaseLookupUI();
   }
 
   // Voeg event listeners toe voor automatische herberekening
@@ -17817,7 +17848,7 @@ const THICKENER_COMPATIBILITY_MATRIX = {
   "Lithium-stearate":            ["C", "C", "N", "N", "C", "C", "C", "N", "N"],
   "Lithium-12-Hydroxystearate": ["C", "T", "C", "N", "C", "C", "C", "N", "N"],
   "Lithium-complex":             ["C", "T", "C", "C", "C", "C", "C", "N", "N"],
-  "Sodium":                      ["N", "N", "C", "N", "N", "N", "N", "N", "N"],
+  "Sodium":                      ["N", "C", "C", "N", "N", "N", "N", "N", "N"],
   "Urea/polyurea":              ["N", "N", "C", "N", "N", "C", "C", "N", "N"],
   "Organoclay/Bentonite":        ["N", "T", "N", "N", "N", "N", "N", "C", "N"],
   "PTFE/Teflon®":                ["N", "C", "N", "N", "N", "N", "N", "N", "C"],
@@ -17871,6 +17902,796 @@ function updateThickenerCompatibility() {
     textEl.textContent = currentLang === "en" ? "Not compatible" : currentLang === "fr" ? "Non compatible" : "Niet compatibel";
   }
 }
+
+// ==========================================================================
+// HUIDIG VET (MERK + TYPE) AUTOMATISCHE TDS/WEB VERDIKKER-DETECTIE & POP-UP
+// Werkt volledig onafhankelijk van 'Selecteer Interflon Vet' (#inputGrease)
+// ==========================================================================
+
+const NETLIFY_GREASE_TDS_API_URL = "https://interflon-grease-tds-api.netlify.app/api/grease-lookup";
+
+const INTERFLON_COMPAT_MODAL_GROUPS = [
+  {
+    groupName: "Lithium-complex",
+    greases: ["Interflon Grease MP1", "Interflon Grease MP2/3", "Interflon Grease MP00"]
+  },
+  {
+    groupName: "Calcium",
+    greases: ["Interflon Bio Grease MP2"]
+  },
+  {
+    groupName: "Silica",
+    greases: [
+      "Interflon Fin Grease",
+      "Interflon Food Grease 2",
+      "Interflon Food Grease 00",
+      "Interflon Food Grease 000",
+      "Interflon Food Grease S1/2",
+      "Interflon Food Grease 3H"
+    ]
+  },
+  {
+    groupName: "Aluminium-complex",
+    greases: [
+      "Interflon Food Grease 1",
+      "Interflon Food Grease LT2",
+      "Interflon Food Grease MP2",
+      "Interflon Food Grease EP"
+    ]
+  },
+  {
+    groupName: "Calcium/Lithium-complex",
+    greases: [
+      "Interflon Grease LS1",
+      "Interflon Grease LS2",
+      "Interflon Grease LS1/2",
+      "Interflon Grease OG"
+    ]
+  },
+  {
+    groupName: "Calcium-sulfonate",
+    greases: [
+      "Interflon Grease HD2",
+      "Interflon Food Grease HD2",
+      "Interflon Food Grease HD00",
+      "Interflon Food Grease HD000"
+    ]
+  },
+  {
+    groupName: "Polymer",
+    greases: ["Interflon Grease HS2", "Interflon Food Grease HS1"]
+  },
+  {
+    groupName: "Bentonite",
+    greases: ["Interflon Grease HTG"]
+  },
+  {
+    groupName: "PTFE-Teflon®",
+    greases: ["Interflon Fluor Grease 2"]
+  }
+];
+
+const METAL_SOAP_THICKENERS_SET = new Set([
+  "Aluminium complex",
+  "Al-stearate",
+  "Barium",
+  "Barium-complex",
+  "Calcium",
+  "Calcium-12-Hydroxystearate",
+  "Calcium-complex",
+  "Calcium/Lithium",
+  "Calcium/Lithium-complex",
+  "Calcium-sulfonate",
+  "Calcium-sulfonate-complex",
+  "Lithium-stearate",
+  "Lithium-12-Hydroxystearate",
+  "Lithium-complex",
+  "Sodium"
+]);
+
+let currentGreaseActiveLookup = null;
+let currentGreaseCompatFilter = "ALL";
+let currentGreaseLocalTimer = null;
+let currentGreaseRemoteTimer = null;
+let currentGreaseAbortCtrl = null;
+
+function getCurrentGreaseI18n() {
+  const lang = (typeof currentLang !== "undefined" && currentLang) ? currentLang : "nl";
+  if (lang === "en") {
+    return {
+      idle: "Brand & type or manual",
+      typing: "Keep typing grease type...",
+      searching: "Searching online for TDS...",
+      foundTds: "✓ Found in official TDS",
+      foundWeb: "✓ Found via web source",
+      manual: "✎ Manually selected",
+      notFound: "Not found — choose manually",
+      srcTds: "Source (TDS)",
+      srcWeb: "Source (Web)",
+      srcSearch: "Search TDS",
+      brandPh: "e.g. Shell, SKF...",
+      typePh: "e.g. Gadus S2 V220 2...",
+      thickenerPrefix: "Thickener",
+      baseOilPrefix: "Base oil",
+      modalSubWithGrease: (b, t, th) => `Current grease: ${[b, t].filter(Boolean).join(" ")} • Thickener: ${th}`,
+      modalSubManual: (th) => `Selected current grease thickener: ${th} (independent of Interflon grease selection)`,
+      tabAll: (n) => `All (${n})`,
+      tabCompat: (n) => `Compatible (${n})`,
+      tabTest: (n) => `Test required (${n})`,
+      tabIncompat: (n) => `Not compatible (${n})`,
+      secCompat: "Compatible Interflon greases",
+      secTest: "Miscibility test required",
+      secIncompat: "Not compatible (do not mix)",
+      pfpeWarn: "<strong>Warning — Fluorinated PFPE base oil detected in TDS:</strong> According to the Interflon oil compatibility table, a PFPE/PFPA base oil is <strong>only compatible with Interflon Fluor Grease 2</strong> (never mix with mineral, PAO, or ester greases).",
+      siliconeWarn: "<strong>Warning — Silicone base oil detected in TDS:</strong> According to the Interflon oil compatibility table, silicone base oils are <strong>not miscible</strong> with mineral, PAO, ester, or PFPE greases. Clean the bearing thoroughly before relubricating.",
+      pagWarn: "<strong>Warning — Polyglycol (PAG) base oil detected in TDS:</strong> According to the Interflon oil compatibility table, PAG base oils are <strong>not compatible</strong> with mineral, PAO, or ester greases. Clean thoroughly before switching.",
+      soapRules: [
+        "Base oils must be compatible (mineral / PAO / ester cannot be mixed with PAG, silicone, or PFPE).",
+        "Application temperature is below 100°C.",
+        "Application must be open so old grease can be purged out.",
+        "Customer is willing to increase lubrication frequency during the initial transition period.",
+        "<strong>If one or more conditions are NOT met: DO NOT MIX!</strong>"
+      ]
+    };
+  }
+  if (lang === "fr") {
+    return {
+      idle: "Marque & type ou manuel",
+      typing: "Continuez à saisir le type...",
+      searching: "Recherche de la FT (TDS)...",
+      foundTds: "✓ Trouvé dans la FT officielle",
+      foundWeb: "✓ Trouvé sur le web",
+      manual: "✎ Sélectionné manuellement",
+      notFound: "Non trouvé — choix manuel",
+      srcTds: "Source (TDS)",
+      srcWeb: "Source (Web)",
+      srcSearch: "Chercher TDS",
+      brandPh: "ex. Shell, SKF...",
+      typePh: "ex. Gadus S2 V220 2...",
+      thickenerPrefix: "Épaississant",
+      baseOilPrefix: "Huile de base",
+      modalSubWithGrease: (b, t, th) => `Graisse actuelle : ${[b, t].filter(Boolean).join(" ")} • Épaississant : ${th}`,
+      modalSubManual: (th) => `Épaississant sélectionné : ${th} (indépendant de la sélection Interflon)`,
+      tabAll: (n) => `Tout (${n})`,
+      tabCompat: (n) => `Compatible (${n})`,
+      tabTest: (n) => `Test requis (${n})`,
+      tabIncompat: (n) => `Non compatible (${n})`,
+      secCompat: "Graisses Interflon compatibles",
+      secTest: "Test de miscibilité requis",
+      secIncompat: "Non compatible (ne pas mélanger)",
+      pfpeWarn: "<strong>Attention — Huile de base fluorée PFPE détectée dans la FT :</strong> Selon le tableau Interflon, une huile de base PFPE/PFPA est <strong>uniquement compatible avec Interflon Fluor Grease 2</strong>.",
+      siliconeWarn: "<strong>Attention — Huile de base silicone détectée dans la FT :</strong> Les huiles silicones <strong>ne sont pas miscibles</strong> avec les huiles minérales, PAO, esters ou PFPE. Nettoyer complètement avant changement.",
+      pagWarn: "<strong>Attention — Huile de base polyglycol (PAG) détectée dans la FT :</strong> Les huiles PAG <strong>ne sont pas compatibles</strong> avec les graisses à base d'huile minérale, PAO ou ester.",
+      soapRules: [
+        "Les huiles de base doivent être compatibles (minérale / PAO / ester ≠ PAG, silicone ou PFPE).",
+        "Température d'application inférieure à 100°C.",
+        "Application ouverte permettant de purger l'ancienne graisse.",
+        "Le client accepte d'augmenter la fréquence de graissage durant la période initiale.",
+        "<strong>Si une ou plusieurs conditions ne sont PAS remplies : NE PAS MÉLANGER !</strong>"
+      ]
+    };
+  }
+  return {
+    idle: "Merk & type of manueel",
+    typing: "Typ het type vet verder in...",
+    searching: "Zoeken naar TDS op internet...",
+    foundTds: "✓ Gevonden in officiële TDS",
+    foundWeb: "✓ Gevonden via webbron",
+    manual: "✎ Manueel geselecteerd",
+    notFound: "Niet gevonden — kies manueel",
+    srcTds: "Bron (TDS)",
+    srcWeb: "Bron (Website)",
+    srcSearch: "Zoek TDS",
+    brandPh: "bv. Shell, SKF...",
+    typePh: "bv. Gadus S2 V220 2...",
+    thickenerPrefix: "Verdikker",
+    baseOilPrefix: "Basisolie",
+    modalSubWithGrease: (b, t, th) => `Huidig vet: ${[b, t].filter(Boolean).join(" ")} • Verdikker: ${th}`,
+    modalSubManual: (th) => `Geselecteerde verdikker huidig vet: ${th} (los van gekozen Interflon vet)`,
+    tabAll: (n) => `Alles (${n})`,
+    tabCompat: (n) => `Compatibel (${n})`,
+    tabTest: (n) => `Test vereist (${n})`,
+    tabIncompat: (n) => `Niet compatibel (${n})`,
+    secCompat: "Compatibele Interflon vetten",
+    secTest: "Mengbaarheidstest vereist",
+    secIncompat: "Niet compatibel (niet mengen)",
+    pfpeWarn: "<strong>Opgelet — Gefluoreerde PFPE-basisolie gedetecteerd in TDS:</strong> Volgens de Interflon olietabel is een PFPE/PFPA-basisolie <strong>uitsluitend compatibel met Interflon Fluor Grease 2</strong> (nooit mengen met minerale, PAO- of estervetten).",
+    siliconeWarn: "<strong>Opgelet — Silicone-basisolie gedetecteerd in TDS:</strong> Volgens de Interflon olietabel is een silicone-basisolie <strong>niet mengbaar</strong> met minerale, PAO-, ester- of PFPE-vetten. Reinig het lager volledig vóór omsmering.",
+    pagWarn: "<strong>Opgelet — Polyglycol (PAG) basisolie gedetecteerd in TDS:</strong> Volgens de Interflon olietabel is een PAG-basisolie <strong>niet compatibel</strong> met minerale, PAO- of estervetten. Reinig het lager volledig vóór omsmering.",
+    soapRules: [
+      "Basisoliën moeten compatibel zijn (mineraal / PAO / ester zijn niet mengbaar met PAG, silicone of PFPE).",
+      "Toepassingstemperatuur is lager dan 100°C.",
+      "Open toepassing: het oude vet moet actief weggespoeld/doorgesmeerd kunnen worden.",
+      "Klant is bereid het smeerinterval tijdelijk te verhogen tijdens de aanloopperiode.",
+      "<strong>Indien aan één of meer voorwaarden niet is voldaan: NIET MENGEN!</strong>"
+    ]
+  };
+}
+
+function setCurrentGreaseBadgeState(kind, customText) {
+  const badge = document.getElementById("currentGreaseLookupBadge");
+  if (!badge) return;
+  const t = getCurrentGreaseI18n();
+  if (kind === "tds") {
+    badge.textContent = customText || t.foundTds;
+    badge.style.backgroundColor = "#F0FDF4";
+    badge.style.borderColor = "#BBF7D0";
+    badge.style.color = "#15803D";
+  } else if (kind === "web") {
+    badge.textContent = customText || t.foundWeb;
+    badge.style.backgroundColor = "#FFFBEB";
+    badge.style.borderColor = "#FDE68A";
+    badge.style.color = "#B45309";
+  } else if (kind === "searching") {
+    badge.textContent = customText || t.searching;
+    badge.style.backgroundColor = "#EFF6FF";
+    badge.style.borderColor = "#BFDBFE";
+    badge.style.color = "#1D4ED8";
+  } else if (kind === "manual") {
+    badge.textContent = customText || t.manual;
+    badge.style.backgroundColor = "#FFFFFF";
+    badge.style.borderColor = "#CBD5E1";
+    badge.style.color = "#475569";
+  } else if (kind === "notfound") {
+    badge.textContent = customText || t.notFound;
+    badge.style.backgroundColor = "#FFFBEB";
+    badge.style.borderColor = "#FDE68A";
+    badge.style.color = "#B45309";
+  } else {
+    badge.textContent = customText || t.idle;
+    badge.style.backgroundColor = "#FFFFFF";
+    badge.style.borderColor = "#E2E8F0";
+    badge.style.color = "#64748B";
+  }
+}
+
+function updateCurrentGreaseSourceUI(record) {
+  const btn = document.getElementById("currentGreaseSourceBtn");
+  const dot = document.getElementById("currentGreaseSourceDot");
+  const lbl = document.getElementById("currentGreaseSourceLabel");
+  const meta = document.getElementById("currentGreaseSourceMeta");
+  const t = getCurrentGreaseI18n();
+
+  if (!btn || !dot || !lbl || !meta) return;
+
+  if (!record || !record.url) {
+    btn.classList.add("hidden");
+    btn.style.display = "none";
+    meta.classList.add("hidden");
+    meta.style.display = "none";
+    meta.textContent = "";
+    return;
+  }
+
+  btn.href = record.url;
+  btn.title = record.sourceTitle || record.url;
+  btn.classList.remove("hidden");
+  btn.style.display = "inline-flex";
+
+  if (record.sourceType === "TDS") {
+    dot.style.backgroundColor = "#16a34a";
+    lbl.textContent = t.srcTds;
+  } else if (record.sourceType === "SEARCH_FALLBACK") {
+    dot.style.backgroundColor = "#2563eb";
+    lbl.textContent = t.srcSearch;
+  } else {
+    dot.style.backgroundColor = "#ea580c";
+    lbl.textContent = t.srcWeb;
+  }
+
+  const parts = [];
+  if (record.rawThickener || record.thickener) {
+    parts.push(`${t.thickenerPrefix}: ${record.rawThickener || record.thickener}`);
+  }
+  if (record.baseOil) {
+    parts.push(`${t.baseOilPrefix}: ${record.baseOil}`);
+  }
+  if (parts.length > 0) {
+    meta.textContent = parts.join(" • ");
+    meta.classList.remove("hidden");
+    meta.style.display = "block";
+  } else {
+    meta.classList.add("hidden");
+    meta.style.display = "none";
+  }
+}
+
+function normalizeGreaseToken(str) {
+  return String(str || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "");
+}
+
+function findLocalCompetitorGreaseMatch(brandRaw, typeRaw) {
+  const db = (typeof COMPETITOR_GREASES_TDS_DB !== "undefined" && Array.isArray(COMPETITOR_GREASES_TDS_DB))
+    ? COMPETITOR_GREASES_TDS_DB
+    : [];
+  if (!db.length) return null;
+
+  const bNorm = normalizeGreaseToken(brandRaw);
+  const tNorm = normalizeGreaseToken(typeRaw);
+  if (!tNorm && !bNorm) return null;
+
+  // 1. Exact type match (met optionele merk-filter)
+  for (let i = 0; i < db.length; i++) {
+    const item = db[i];
+    const ib = normalizeGreaseToken(item.brand);
+    const it = normalizeGreaseToken(item.type);
+    const brandMatches = !bNorm || ib.includes(bNorm) || bNorm.includes(ib);
+    if (brandMatches && tNorm && (it === tNorm || (ib + it) === (bNorm + tNorm) || (ib + it) === tNorm)) {
+      return item;
+    }
+  }
+
+  // 2. Sterke prefix/substring match wanneer het type minstens 4 tekens telt
+  if (tNorm.length >= 4) {
+    const candidates = db.filter(item => {
+      const ib = normalizeGreaseToken(item.brand);
+      const it = normalizeGreaseToken(item.type);
+      const brandOk = !bNorm || ib.includes(bNorm) || bNorm.includes(ib);
+      if (!brandOk) return false;
+      return it.startsWith(tNorm) || (tNorm.length >= 6 && (it.includes(tNorm) || tNorm.includes(it)));
+    });
+    if (candidates.length === 1) {
+      return candidates[0];
+    }
+    // Als alle kandidaten exact dezelfde verdikker én basisolie hebben, ook veilig tonen
+    if (candidates.length > 1) {
+      const firstTh = candidates[0].thickener;
+      if (candidates.every(c => c.thickener === firstTh)) {
+        return candidates[0];
+      }
+    }
+  }
+
+  return null;
+}
+
+function getCachedWebGreaseLookup(brandRaw, typeRaw) {
+  try {
+    const key = normalizeGreaseToken(brandRaw) + "::" + normalizeGreaseToken(typeRaw);
+    const raw = localStorage.getItem("interflon_tds_web_cache_v1");
+    if (!raw) return null;
+    const map = JSON.parse(raw);
+    return map && map[key] ? map[key] : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function setCachedWebGreaseLookup(brandRaw, typeRaw, record) {
+  try {
+    const key = normalizeGreaseToken(brandRaw) + "::" + normalizeGreaseToken(typeRaw);
+    const raw = localStorage.getItem("interflon_tds_web_cache_v1");
+    const map = raw ? JSON.parse(raw) : {};
+    map[key] = record;
+    // Begrens cache tot 80 recente opzoekingen
+    const keys = Object.keys(map);
+    if (keys.length > 80) {
+      delete map[keys[0]];
+    }
+    localStorage.setItem("interflon_tds_web_cache_v1", JSON.stringify(map));
+  } catch (e) {}
+}
+
+function applyDetectedCurrentGreaseResult(record) {
+  if (!record || !record.thickener || !THICKENER_COMPATIBILITY_MATRIX[record.thickener]) return;
+  currentGreaseActiveLookup = record;
+
+  const sel = document.getElementById("thickenerSelect");
+  if (sel) {
+    sel.value = record.thickener;
+    localStorage.setItem("selected_thickener", record.thickener);
+  }
+  try {
+    localStorage.setItem("current_grease_lookup_meta", JSON.stringify(record));
+  } catch (e) {}
+
+  setCurrentGreaseBadgeState(record.sourceType === "TDS" ? "tds" : "web");
+  updateCurrentGreaseSourceUI(record);
+  updateThickenerCompatibility();
+
+  const modal = document.getElementById("currentGreaseCompatModal");
+  if (modal && !modal.classList.contains("hidden")) {
+    renderCurrentGreaseCompatModal();
+  }
+}
+
+async function fetchRemoteGreaseTdsLookup(brandRaw, typeRaw) {
+  if (currentGreaseAbortCtrl) {
+    try { currentGreaseAbortCtrl.abort(); } catch (e) {}
+  }
+  const controller = new AbortController();
+  currentGreaseAbortCtrl = controller;
+  const timeoutId = setTimeout(() => {
+    try { controller.abort(); } catch (e) {}
+  }, 12000);
+
+  try {
+    const url = `${NETLIFY_GREASE_TDS_API_URL}?brand=${encodeURIComponent(brandRaw)}&type=${encodeURIComponent(typeRaw)}`;
+    const res = await fetch(url, {
+      method: "GET",
+      headers: { "Accept": "application/json" },
+      signal: controller.signal
+    });
+    clearTimeout(timeoutId);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    if (data && data.found && data.thickener && THICKENER_COMPATIBILITY_MATRIX[data.thickener]) {
+      const mappedSrcType = data.sourceType === "TDS"
+        ? "TDS"
+        : (data.sourceType === "WEB_SEARCH" ? "SEARCH_FALLBACK" : "WEB");
+      const normalizedRecord = {
+        brand: data.brand || brandRaw,
+        type: data.type || typeRaw,
+        thickener: data.thickener,
+        rawThickener: data.rawThickener || data.thickener,
+        baseOil: data.baseOil || "",
+        baseOilCategory: data.baseOilCategory || "unknown",
+        sourceType: mappedSrcType,
+        sourceTitle: data.sourceTitle || `${brandRaw} ${typeRaw} — ${data.sourceType || "Bron"}`,
+        url: data.sourceUrl || `https://www.google.com/search?q=${encodeURIComponent(brandRaw + " " + typeRaw + " technical data sheet PDF")}`
+      };
+      setCachedWebGreaseLookup(brandRaw, typeRaw, normalizedRecord);
+      applyDetectedCurrentGreaseResult(normalizedRecord);
+      return;
+    }
+    // Niet gevonden online -> subtiele Google-TDS knop tonen en manuele keuze behouden
+    currentGreaseActiveLookup = null;
+    localStorage.removeItem("current_grease_lookup_meta");
+    setCurrentGreaseBadgeState("notfound");
+    updateCurrentGreaseSourceUI({
+      sourceType: "SEARCH_FALLBACK",
+      sourceTitle: `${brandRaw} ${typeRaw} — TDS zoeken`,
+      url: `https://www.google.com/search?q=${encodeURIComponent((brandRaw + " " + typeRaw).trim() + ' "technical data sheet" OR "TDS" filetype:pdf')}`
+    });
+  } catch (err) {
+    clearTimeout(timeoutId);
+    if (err && err.name === "AbortError") return;
+    currentGreaseActiveLookup = null;
+    setCurrentGreaseBadgeState("notfound");
+    updateCurrentGreaseSourceUI({
+      sourceType: "SEARCH_FALLBACK",
+      sourceTitle: `${brandRaw} ${typeRaw} — TDS zoeken`,
+      url: `https://www.google.com/search?q=${encodeURIComponent((brandRaw + " " + typeRaw).trim() + ' "technical data sheet" OR "TDS" filetype:pdf')}`
+    });
+  }
+}
+
+function triggerCurrentGreaseAutoLookup() {
+  if (currentGreaseLocalTimer) clearTimeout(currentGreaseLocalTimer);
+  if (currentGreaseRemoteTimer) clearTimeout(currentGreaseRemoteTimer);
+  if (currentGreaseAbortCtrl) {
+    try { currentGreaseAbortCtrl.abort(); } catch (e) {}
+  }
+
+  const brandEl = document.getElementById("currentGreaseBrand");
+  const typeEl = document.getElementById("currentGreaseType");
+  if (!brandEl || !typeEl) return;
+
+  const brandVal = brandEl.value.trim();
+  const typeVal = typeEl.value.trim();
+
+  localStorage.setItem("current_grease_brand", brandVal);
+  localStorage.setItem("current_grease_type", typeVal);
+
+  if (!brandVal && !typeVal) {
+    currentGreaseActiveLookup = null;
+    localStorage.removeItem("current_grease_lookup_meta");
+    setCurrentGreaseBadgeState("idle");
+    updateCurrentGreaseSourceUI(null);
+    return;
+  }
+
+  if (typeVal.length < 2) {
+    setCurrentGreaseBadgeState("idle", getCurrentGreaseI18n().typing);
+    return;
+  }
+
+  // Laag 1: Directe controle in gecureerde lokale TDS-databank + lokale webcache
+  currentGreaseLocalTimer = setTimeout(() => {
+    const localHit = findLocalCompetitorGreaseMatch(brandVal, typeVal);
+    if (localHit) {
+      applyDetectedCurrentGreaseResult(localHit);
+      return;
+    }
+
+    const cachedHit = getCachedWebGreaseLookup(brandVal, typeVal);
+    if (cachedHit && cachedHit.thickener && THICKENER_COMPATIBILITY_MATRIX[cachedHit.thickener]) {
+      applyDetectedCurrentGreaseResult(cachedHit);
+      return;
+    }
+
+    // Laag 2: Automatisch internet / TDS afzoeken via serverless Netlify endpoint
+    if (typeVal.length >= 2 && (brandVal.length >= 2 || typeVal.length >= 4)) {
+      setCurrentGreaseBadgeState("searching");
+      currentGreaseRemoteTimer = setTimeout(() => {
+        fetchRemoteGreaseTdsLookup(brandVal, typeVal);
+      }, 550);
+    }
+  }, 160);
+}
+
+function onManualThickenerSelectChange() {
+  currentGreaseActiveLookup = null;
+  localStorage.removeItem("current_grease_lookup_meta");
+  setCurrentGreaseBadgeState("manual");
+  updateCurrentGreaseSourceUI(null);
+  updateThickenerCompatibility();
+
+  const modal = document.getElementById("currentGreaseCompatModal");
+  if (modal && !modal.classList.contains("hidden")) {
+    renderCurrentGreaseCompatModal();
+  }
+}
+
+function populateCurrentGreaseDatalists() {
+  const brandList = document.getElementById("currentGreaseBrandList");
+  const typeList = document.getElementById("currentGreaseTypeList");
+  const brandEl = document.getElementById("currentGreaseBrand");
+  const db = (typeof COMPETITOR_GREASES_TDS_DB !== "undefined" && Array.isArray(COMPETITOR_GREASES_TDS_DB))
+    ? COMPETITOR_GREASES_TDS_DB
+    : [];
+  if (!brandList || !typeList || !db.length) return;
+
+  if (!brandList.dataset.populated) {
+    const brands = Array.from(new Set(db.map(g => g.brand))).sort();
+    brandList.innerHTML = brands.map(b => `<option value="${b}"></option>`).join("");
+    brandList.dataset.populated = "1";
+  }
+
+  const bFilter = normalizeGreaseToken(brandEl ? brandEl.value : "");
+  const matchingTypes = db
+    .filter(g => !bFilter || normalizeGreaseToken(g.brand).includes(bFilter))
+    .slice(0, 60);
+  typeList.innerHTML = matchingTypes.map(g => `<option value="${g.type}">${g.brand}</option>`).join("");
+}
+
+function refreshCurrentGreasePlaceholdersAndLabels() {
+  const t = getCurrentGreaseI18n();
+  const brandEl = document.getElementById("currentGreaseBrand");
+  const typeEl = document.getElementById("currentGreaseType");
+  if (brandEl) brandEl.placeholder = t.brandPh;
+  if (typeEl) typeEl.placeholder = t.typePh;
+  if (currentGreaseActiveLookup) {
+    setCurrentGreaseBadgeState(currentGreaseActiveLookup.sourceType === "TDS" ? "tds" : "web");
+    updateCurrentGreaseSourceUI(currentGreaseActiveLookup);
+  } else if (brandEl && !brandEl.value.trim() && typeEl && !typeEl.value.trim()) {
+    setCurrentGreaseBadgeState("idle");
+  }
+}
+
+function initCurrentGreaseLookupUI() {
+  const brandEl = document.getElementById("currentGreaseBrand");
+  const typeEl = document.getElementById("currentGreaseType");
+  if (!brandEl || !typeEl) return;
+
+  const savedBrand = localStorage.getItem("current_grease_brand") || "";
+  const savedType = localStorage.getItem("current_grease_type") || "";
+  if (savedBrand) brandEl.value = savedBrand;
+  if (savedType) typeEl.value = savedType;
+
+  populateCurrentGreaseDatalists();
+  refreshCurrentGreasePlaceholdersAndLabels();
+
+  try {
+    const savedMetaRaw = localStorage.getItem("current_grease_lookup_meta");
+    if (savedMetaRaw && (savedBrand || savedType)) {
+      const savedMeta = JSON.parse(savedMetaRaw);
+      if (savedMeta && savedMeta.thickener && THICKENER_COMPATIBILITY_MATRIX[savedMeta.thickener]) {
+        currentGreaseActiveLookup = savedMeta;
+        setCurrentGreaseBadgeState(savedMeta.sourceType === "TDS" ? "tds" : "web");
+        updateCurrentGreaseSourceUI(savedMeta);
+      }
+    }
+  } catch (e) {}
+
+  brandEl.addEventListener("input", () => {
+    populateCurrentGreaseDatalists();
+    triggerCurrentGreaseAutoLookup();
+  });
+  typeEl.addEventListener("input", () => {
+    triggerCurrentGreaseAutoLookup();
+  });
+
+  // Sluit modal met Escape
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape") {
+      const modal = document.getElementById("currentGreaseCompatModal");
+      if (modal && !modal.classList.contains("hidden")) {
+        closeCurrentGreaseCompatModal();
+      }
+    }
+  });
+}
+
+function openCurrentGreaseCompatModal() {
+  const modal = document.getElementById("currentGreaseCompatModal");
+  if (!modal) return;
+  currentGreaseCompatFilter = "ALL";
+  renderCurrentGreaseCompatModal();
+  modal.classList.remove("hidden");
+}
+
+function closeCurrentGreaseCompatModal() {
+  const modal = document.getElementById("currentGreaseCompatModal");
+  if (!modal) return;
+  modal.classList.add("hidden");
+}
+
+function renderCurrentGreaseCompatModal() {
+  const sel = document.getElementById("thickenerSelect");
+  const thickener = (sel && sel.value && THICKENER_COMPATIBILITY_MATRIX[sel.value])
+    ? sel.value
+    : "Lithium-complex";
+  const row = THICKENER_COMPATIBILITY_MATRIX[thickener];
+  const t = getCurrentGreaseI18n();
+
+  const brandVal = (document.getElementById("currentGreaseBrand") || {}).value || "";
+  const typeVal = (document.getElementById("currentGreaseType") || {}).value || "";
+
+  const subtitleEl = document.getElementById("compatModalSubtitle");
+  const modalSrcBtn = document.getElementById("compatModalSourceBtn");
+  const modalSrcDot = document.getElementById("compatModalSourceBtnDot");
+  const modalSrcTxt = document.getElementById("compatModalSourceBtnText");
+  const tabsEl = document.getElementById("compatModalFilterTabs");
+  const badgesEl = document.getElementById("compatModalSummaryBadges");
+  const oilAlertEl = document.getElementById("compatModalBaseOilAlert");
+  const listsEl = document.getElementById("compatModalListsContainer");
+  const soapNoteEl = document.getElementById("compatModalMetalSoapNote");
+  const soapListEl = document.getElementById("compatModalMetalSoapList");
+
+  if (!listsEl) return;
+
+  if (subtitleEl) {
+    if (brandVal.trim() || typeVal.trim()) {
+      subtitleEl.textContent = t.modalSubWithGrease(brandVal.trim(), typeVal.trim(), thickener);
+    } else {
+      subtitleEl.textContent = t.modalSubManual(thickener);
+    }
+  }
+
+  if (modalSrcBtn && modalSrcDot && modalSrcTxt) {
+    if (currentGreaseActiveLookup && currentGreaseActiveLookup.url) {
+      modalSrcBtn.href = currentGreaseActiveLookup.url;
+      modalSrcBtn.title = currentGreaseActiveLookup.sourceTitle || currentGreaseActiveLookup.url;
+      modalSrcBtn.classList.remove("hidden");
+      modalSrcBtn.style.display = "inline-flex";
+      const isTds = currentGreaseActiveLookup.sourceType === "TDS";
+      modalSrcDot.style.backgroundColor = isTds ? "#16a34a" : "#ea580c";
+      modalSrcTxt.textContent = isTds ? t.srcTds : t.srcWeb;
+    } else {
+      modalSrcBtn.classList.add("hidden");
+      modalSrcBtn.style.display = "none";
+    }
+  }
+
+  // Basisolie waarschuwing indien PFPE, Silicone of PAG gedetecteerd in TDS
+  const oilCat = (currentGreaseActiveLookup && currentGreaseActiveLookup.baseOilCategory) || "";
+  if (oilAlertEl) {
+    if (oilCat === "pfpe") {
+      oilAlertEl.innerHTML = t.pfpeWarn;
+      oilAlertEl.classList.remove("hidden");
+    } else if (oilCat === "silicone") {
+      oilAlertEl.innerHTML = t.siliconeWarn;
+      oilAlertEl.classList.remove("hidden");
+    } else if (oilCat === "pag") {
+      oilAlertEl.innerHTML = t.pagWarn;
+      oilAlertEl.classList.remove("hidden");
+    } else {
+      oilAlertEl.classList.add("hidden");
+      oilAlertEl.innerHTML = "";
+    }
+  }
+
+  // Bereken compatibiliteit voor alle Interflon vetten (volledig los van #inputGrease)
+  const compatible = [];
+  const testReq = [];
+  const incompatible = [];
+
+  row.forEach((code, colIdx) => {
+    const grp = INTERFLON_COMPAT_MODAL_GROUPS[colIdx];
+    if (!grp) return;
+    grp.greases.forEach(gName => {
+      // Extra veiligheidsregel: bij PFPE basisolie is alléén Interflon Fluor Grease 2 (colIdx 8) echt compatibel
+      let effectiveCode = code;
+      if (oilCat === "pfpe" && colIdx !== 8) {
+        effectiveCode = "N";
+      } else if ((oilCat === "silicone" || oilCat === "pag")) {
+        effectiveCode = "N";
+      }
+      const item = { name: gName, group: grp.groupName, code: effectiveCode };
+      if (effectiveCode === "C") compatible.push(item);
+      else if (effectiveCode === "T") testReq.push(item);
+      else incompatible.push(item);
+    });
+  });
+
+  const totalCount = compatible.length + testReq.length + incompatible.length;
+
+  if (badgesEl) {
+    badgesEl.innerHTML = `
+      <span style="background: #F0FDF4; border: 1px solid #BBF7D0; color: #15803D; padding: 2px 9px; border-radius: 999px;">✓ ${compatible.length}</span>
+      <span style="background: #FFFBEB; border: 1px solid #FDE68A; color: #B45309; padding: 2px 9px; border-radius: 999px;">⚠️ ${testReq.length}</span>
+      <span style="background: #FEF2F2; border: 1px solid #FECACA; color: #B91C1C; padding: 2px 9px; border-radius: 999px;">✕ ${incompatible.length}</span>
+    `;
+  }
+
+  if (tabsEl) {
+    const tabs = [
+      { id: "ALL", label: t.tabAll(totalCount) },
+      { id: "C", label: t.tabCompat(compatible.length) },
+      { id: "T", label: t.tabTest(testReq.length) },
+      { id: "N", label: t.tabIncompat(incompatible.length) }
+    ];
+    tabsEl.innerHTML = "";
+    tabs.forEach(tb => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      const active = currentGreaseCompatFilter === tb.id;
+      btn.style.cssText = active
+        ? "background: var(--primary-red); color: #ffffff; border: 1px solid var(--primary-red); border-radius: 6px; padding: 4px 10px; font-size: 11.5px; font-weight: 700; font-family: 'Outfit', sans-serif; cursor: pointer;"
+        : "background: #ffffff; color: #475569; border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px 10px; font-size: 11.5px; font-weight: 600; font-family: 'Outfit', sans-serif; cursor: pointer;";
+      btn.textContent = tb.label;
+      btn.onclick = () => {
+        currentGreaseCompatFilter = tb.id;
+        renderCurrentGreaseCompatModal();
+      };
+      tabsEl.appendChild(btn);
+    });
+  }
+
+  const sections = [
+    { id: "C", title: t.secCompat, icon: "✓", color: "#15803D", bg: "#F0FDF4", border: "#BBF7D0", items: compatible },
+    { id: "T", title: t.secTest, icon: "⚠️", color: "#B45309", bg: "#FFFBEB", border: "#FDE68A", items: testReq },
+    { id: "N", title: t.secIncompat, icon: "✕", color: "#B91C1C", bg: "#FEF2F2", border: "#FECACA", items: incompatible }
+  ];
+
+  listsEl.innerHTML = "";
+  sections.forEach(sec => {
+    if (currentGreaseCompatFilter !== "ALL" && currentGreaseCompatFilter !== sec.id) return;
+    if (sec.items.length === 0) return;
+
+    const wrap = document.createElement("div");
+    wrap.style.cssText = `background: ${sec.bg}; border: 1px solid ${sec.border}; border-radius: 8px; padding: 10px 12px;`;
+
+    const hdr = document.createElement("div");
+    hdr.style.cssText = `font-size: 12.5px; font-weight: 800; color: ${sec.color}; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;`;
+    hdr.textContent = `${sec.icon} ${sec.title} (${sec.items.length})`;
+    wrap.appendChild(hdr);
+
+    const grid = document.createElement("div");
+    grid.style.cssText = "display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 6px;";
+    sec.items.forEach(it => {
+      const card = document.createElement("div");
+      card.style.cssText = "background: #ffffff; border: 1px solid rgba(15,23,42,0.09); border-radius: 6px; padding: 6px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px;";
+      card.innerHTML = `
+        <span style="font-size: 12px; font-weight: 700; color: #0f172a;">${it.name}</span>
+        <span style="font-size: 10.5px; font-weight: 600; color: #64748b; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 4px; padding: 1px 6px; flex-shrink: 0;">${it.group}</span>
+      `;
+      grid.appendChild(card);
+    });
+    wrap.appendChild(grid);
+    listsEl.appendChild(wrap);
+  });
+
+  if (soapNoteEl) {
+    if (METAL_SOAP_THICKENERS_SET.has(thickener)) {
+      soapNoteEl.style.display = "block";
+      if (soapListEl) {
+        soapListEl.innerHTML = t.soapRules.map(r => `<li>${r}</li>`).join("");
+      }
+    } else {
+      soapNoteEl.style.display = "none";
+    }
+  }
+}
+
+window.openCurrentGreaseCompatModal = openCurrentGreaseCompatModal;
+window.closeCurrentGreaseCompatModal = closeCurrentGreaseCompatModal;
+window.onManualThickenerSelectChange = onManualThickenerSelectChange;
 
 // ==========================================================================
 // DYNAMISCHE 3-KLEUREN VETGESCHIKTHEID (DENNIS TRAINING + INTERFLON TDS)

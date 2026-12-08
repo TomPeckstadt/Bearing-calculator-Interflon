@@ -12,7 +12,7 @@
     if (window.location.hostname === 'bearing-calculator-interflon.onrender.com') {
       window.location.replace('https://www.interflonapps.com' + window.location.pathname + window.location.search + window.location.hash);
     }
-    window.__APP_BUILD_VERSION = '20261208_0947';
+    window.__APP_BUILD_VERSION = '20261208_1725';
     (function() {
       if (window.location.protocol === 'file:') return;
       function checkLiveAppVersion() {
@@ -621,6 +621,75 @@
   </div>
 
   <!-- ==========================================================================
+       COMPATIBILITEIT HUIDIG VET POP-UP MODAL (LOS VAN SELECTEER INTERFLON VET)
+       ========================================================================== -->
+  <div id="currentGreaseCompatModal" class="modal-overlay hidden" style="z-index: 10004;" onclick="if(event.target === this) closeCurrentGreaseCompatModal()">
+    <div class="modal-card" style="max-width: 860px; width: 95%; max-height: 88vh; display: flex; flex-direction: column; overflow: hidden; padding: 20px; font-family: 'Outfit', sans-serif;">
+      <!-- Modal Header -->
+      <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; border-bottom: 2px solid var(--primary-red); padding-bottom: 12px; margin-bottom: 12px; flex-shrink: 0;">
+        <div style="min-width: 0;">
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span style="width: 28px; height: 28px; border-radius: 50%; background: #FEF2F2; border: 1px solid #FECACA; display: inline-flex; align-items: center; justify-content: center; color: var(--primary-red); flex-shrink: 0;">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" style="width: 16px; height: 16px;">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+              </svg>
+            </span>
+            <h3 style="margin: 0; font-size: 1.15rem; font-weight: 800; color: var(--text-dark);" data-i18n="compatModalTitle">Compatibiliteit Interflon Vetten</h3>
+            <a id="compatModalSourceBtn" href="#" target="_blank" rel="noopener noreferrer" class="hidden" style="display: none; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; color: #334155; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 999px; padding: 2px 9px; text-decoration: none;">
+              <span id="compatModalSourceBtnDot" style="width: 6px; height: 6px; border-radius: 50%; background: #16a34a; display: inline-block;"></span>
+              <span id="compatModalSourceBtnText">Bron (TDS)</span>
+              <span>↗</span>
+            </a>
+          </div>
+          <div id="compatModalSubtitle" style="margin-top: 4px; font-size: 12px; color: var(--text-medium); font-weight: 500;">
+            Huidig vet verdikker: Lithium-complex
+          </div>
+        </div>
+        <button type="button" class="btn-close" onclick="closeCurrentGreaseCompatModal()" style="background: none; border: none; font-size: 26px; cursor: pointer; color: var(--text-medium); line-height: 1; padding: 0 4px;">&times;</button>
+      </div>
+
+      <!-- Filter & Tellers Balk -->
+      <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; flex-shrink: 0;">
+        <div id="compatModalFilterTabs" style="display: flex; flex-wrap: wrap; gap: 6px;"></div>
+        <div id="compatModalSummaryBadges" style="display: flex; flex-wrap: wrap; gap: 6px; font-size: 11.5px; font-weight: 700;"></div>
+      </div>
+
+      <!-- Waarschuwing bij afwijkende basisolie (bv. PFPE / PAG / Silicone) -->
+      <div id="compatModalBaseOilAlert" class="hidden" style="margin-bottom: 10px; padding: 9px 12px; border-radius: 8px; border: 1px solid #FECACA; background: #FEF2F2; color: #991B1B; font-size: 12px; line-height: 1.4; flex-shrink: 0;"></div>
+
+      <!-- Scrollbare inhoud met 3 groepen (Compatibel / Mengbaarheidstest / Niet compatibel) -->
+      <div style="flex: 1; min-height: 0; overflow-y: auto; padding-right: 4px; display: flex; flex-direction: column; gap: 12px;">
+        <div id="compatModalListsContainer" style="display: flex; flex-direction: column; gap: 12px;"></div>
+
+        <!-- Officiële Interflon voetnoot bij metaalzeep-verdikkers -->
+        <details id="compatModalMetalSoapNote" style="border: 1px solid #e2e8f0; background: #f8fafc; border-radius: 8px; padding: 9px 12px; font-size: 11.5px; color: #475569;">
+          <summary style="font-weight: 700; color: #1e293b; cursor: pointer; user-select: none;" data-i18n="compatMetalSoapTitle">
+            Uitzonderingsregel bij niet-compatibele metaalzeep-verdikkers (5 voorwaarden)
+          </summary>
+          <ul id="compatModalMetalSoapList" style="margin: 8px 0 2px 0; padding-left: 18px; line-height: 1.5;">
+            <li>Basisoliën moeten compatibel zijn (mineraal / PAO / ester zijn niet mengbaar met PAG, silicone of PFPE).</li>
+            <li>Toepassingstemperatuur is lager dan 100°C.</li>
+            <li>Open toepassing: het oude vet moet actief weggespoeld/doorgesmeerd kunnen worden.</li>
+            <li>Klant is bereid het smeerinterval tijdelijk te verhogen tijdens de aanloopperiode.</li>
+            <li><strong>Indien aan één of meer voorwaarden niet is voldaan: NIET MENGEN!</strong></li>
+          </ul>
+        </details>
+      </div>
+
+      <!-- Modal Footer met behouden knop voor de originele PDF-kruistabel -->
+      <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; flex-shrink: 0;">
+        <button type="button" onclick="openPdfViewerModal()" style="background: #ffffff; border: 1px solid #cbd5e1; color: #1e293b; border-radius: 6px; padding: 6px 12px; font-size: 12px; font-weight: 700; font-family: 'Outfit', sans-serif; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s ease;" onmouseover="this.style.backgroundColor='#f1f5f9'; this.style.borderColor='#94a3b8';" onmouseout="this.style.backgroundColor='#ffffff'; this.style.borderColor='#cbd5e1';">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="var(--primary-red)" style="width: 15px; height: 15px;">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m.75 12 3 3m0 0 3-3m-3 3v-6m-1.5-9H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
+          </svg>
+          <span data-i18n="btnViewFullPdfTable">Bekijk volledige PDF-kruistabel</span>
+        </button>
+        <button type="button" class="btn btn-secondary" onclick="closeCurrentGreaseCompatModal()" data-i18n="close" style="width: auto; padding: 6px 20px; font-size: 12px;">Sluiten</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
        MODE SELECTION MODAL (WELCOME CHOICE: LAGERS VS KETTINGEN)
        ========================================================================== -->
   <div id="modeSelectionModal" class="modal-overlay hidden" style="z-index: 10010;">
@@ -1173,10 +1242,40 @@
                   <span data-i18n="btnProductInfo">Ga naar productinfo</span>
                 </button>
 
-                <!-- Selecteer verdikker huidig vet -->
-                <div class="form-group" style="margin-top: 8px; margin-bottom: 4px;">
-                  <label for="thickenerSelect" data-i18n="thickenerSelectLabel" style="font-weight: 700; color: var(--text-dark);">Selecteer verdikker huidig vet</label>
-                  <select id="thickenerSelect" class="form-control" onchange="updateThickenerCompatibility()" style="padding-left: 16px;">
+                <!-- Huidig vet (Merk + Type met automatische TDS/internet verdikker-detectie + manuele keuze) -->
+                <div id="currentGreaseLookupSection" class="form-group" style="margin-top: 8px; margin-bottom: 4px; padding: 8px 10px; border: 1px solid #e2e8f0; border-radius: 8px; background-color: #f8fafc;">
+                  <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; margin-bottom: 6px;">
+                    <span data-i18n="currentGreaseSectionTitle" style="font-size: 12.5px; font-weight: 800; color: var(--text-dark); font-family: 'Outfit', sans-serif;">Huidig vet</span>
+                    <span id="currentGreaseLookupBadge" style="font-size: 10px; font-weight: 600; color: #64748b; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 999px; padding: 1px 8px; line-height: 1.4;">
+                      Merk &amp; type of manueel
+                    </span>
+                  </div>
+
+                  <!-- Veld 1: Merk & Veld 2: Type -->
+                  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 7px;">
+                    <div style="min-width: 0;">
+                      <label for="currentGreaseBrand" data-i18n="currentGreaseBrandLabel" style="display: block; font-size: 11px; font-weight: 700; color: #475569; margin-bottom: 2px;">Merk</label>
+                      <input type="text" id="currentGreaseBrand" list="currentGreaseBrandList" class="form-control" placeholder="bv. Shell, SKF..." autocomplete="off" style="padding-left: 10px; font-size: 12px; height: 31px;">
+                      <datalist id="currentGreaseBrandList"></datalist>
+                    </div>
+                    <div style="min-width: 0;">
+                      <label for="currentGreaseType" data-i18n="currentGreaseTypeLabel" style="display: block; font-size: 11px; font-weight: 700; color: #475569; margin-bottom: 2px;">Type</label>
+                      <input type="text" id="currentGreaseType" list="currentGreaseTypeList" class="form-control" placeholder="bv. Gadus S2 V220 2..." autocomplete="off" style="padding-left: 10px; font-size: 12px; height: 31px;">
+                      <datalist id="currentGreaseTypeList"></datalist>
+                    </div>
+                  </div>
+
+                  <!-- Verdikker huidig vet (automatisch ingevuld + manueel aanpasbaar) + subtiele bronknop -->
+                  <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; margin-bottom: 3px;">
+                    <label for="thickenerSelect" data-i18n="thickenerSelectLabel" style="font-size: 11.5px; font-weight: 700; color: var(--text-dark); margin: 0;">Selecteer verdikker huidig vet</label>
+                    <a id="currentGreaseSourceBtn" href="#" target="_blank" rel="noopener noreferrer" class="hidden" title="Open gevonden bron in nieuw tabblad" style="display: none; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 600; color: #334155; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 999px; padding: 1px 8px; text-decoration: none; transition: all 0.15s ease;" onmouseover="this.style.borderColor='#94a3b8'; this.style.color='#0f172a';" onmouseout="this.style.borderColor='#cbd5e1'; this.style.color='#334155';">
+                      <span id="currentGreaseSourceDot" style="width: 6px; height: 6px; border-radius: 50%; background: #16a34a; display: inline-block;"></span>
+                      <span id="currentGreaseSourceLabel">Bron (TDS)</span>
+                      <span style="font-size: 10px; opacity: 0.8;">↗</span>
+                    </a>
+                  </div>
+
+                  <select id="thickenerSelect" class="form-control" onchange="onManualThickenerSelectChange()" style="padding-left: 12px;">
                     <option value="Lithium-complex">Lithium-complex</option>
                     <option value="Lithium-12-Hydroxystearate">Lithium-12-Hydroxystearate</option>
                     <option value="Lithium-stearate">Lithium-stearate</option>
@@ -1199,9 +1298,19 @@
                     <option value="Non soap">Non soap</option>
                     <option value="Polymer">Polymer</option>
                   </select>
-                  <div style="margin-top: 6px;">
-                    <button type="button" onclick="openPdfViewerModal()" class="btn-action-red" style="padding: 4px 10px; font-size: 11.5px; height: auto; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; font-family: 'Outfit', sans-serif;">
-                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width: 15px; height: 15px; color: inherit;">
+
+                  <div id="currentGreaseSourceMeta" class="hidden" style="display: none; margin-top: 3px; font-size: 10.5px; color: #64748b; line-height: 1.3;"></div>
+
+                  <!-- Actieknoppen: nieuwe pop-up met compatibele Interflon vetten + behouden PDF-kruistabel knop -->
+                  <div style="margin-top: 7px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                    <button type="button" id="btnOpenCompatOverview" onclick="openCurrentGreaseCompatModal()" class="btn-action-red" style="flex: 1; min-width: 165px; padding: 5px 10px; font-size: 11.5px; height: auto; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-family: 'Outfit', sans-serif;">
+                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width: 15px; height: 15px; color: inherit; flex-shrink: 0;">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                      </svg>
+                      <span data-i18n="btnShowCompatibleGreases">Compatibele Interflon vetten</span>
+                    </button>
+                    <button type="button" id="btnCheckPdfTable" onclick="openPdfViewerModal()" title="Bekijk originele Interflon PDF-kruistabel" style="background: #ffffff; border: 1px solid #cbd5e1; color: #334155; border-radius: 999px; padding: 5px 10px; font-size: 11px; font-weight: 700; height: auto; display: inline-flex; align-items: center; justify-content: center; gap: 4px; font-family: 'Outfit', sans-serif; cursor: pointer; transition: all 0.15s ease;" onmouseover="this.style.backgroundColor='#f1f5f9'; this.style.borderColor='#94a3b8';" onmouseout="this.style.backgroundColor='#ffffff'; this.style.borderColor='#cbd5e1';">
+                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="var(--primary-red)" style="width: 14px; height: 14px; flex-shrink: 0;">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m.75 12 3 3m0 0 3-3m-3 3v-6m-1.5-9H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
                       </svg>
                       <span data-i18n="btnCheckCompatibility">Check compatibiliteit</span>
@@ -4412,12 +4521,13 @@
 
   <!-- JavaScript logic imports -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script src="interflon-data.js?v=20261205_1512"></script>
+  <script src="interflon-data.js?v=20261208_1725"></script>
+  <script src="greases-tds-db.js?v=20261208_1725"></script>
   <script src="bearings-db.js?v=20261205_1512"></script>
   <script src="chains-db.js?v=20260904_1726"></script>
   <script src="qrcode.min.js"></script>
-  <script src="i18n-engine.js?v=20261208_0947"></script>
-  <script src="app_v6.js?v=20261208_0947"></script>
+  <script src="i18n-engine.js?v=20261208_1725"></script>
+  <script src="app_v6.js?v=20261208_1725"></script>
 
   <!-- Interflon Oil Dispenser Information Modal (PowerPoint Viewer) -->
   <div id="oilDispenserInfoModal" class="modal-overlay hidden" style="z-index: 99999;">
