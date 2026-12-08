@@ -3235,7 +3235,8 @@ function activateManualSearchedBearingInOm(mode) {
     const formattedDesig = rawDesig ? (/^(SKF|INA|FAG|NTN|SNR|NSK|TIMKEN)\b/i.test(rawDesig) ? rawDesig : `SKF ${rawDesig}`) : "";
     const omProdName1 = document.getElementById("omProdName1");
     if (omProdName1) {
-      omProdName1.textContent = formattedDesig;
+      const existingTechProd = (localStorage.getItem("tech_product") || "").trim();
+      omProdName1.textContent = existingTechProd || formattedDesig;
     }
     const omProdName2 = document.getElementById("omProdName2");
     if (omProdName2) {
@@ -10510,10 +10511,15 @@ function selectBearing(key) {
 
   const omProdName1 = document.getElementById("omProdName1");
   if (omProdName1) {
-    const desig = (typeof activeBearing !== "undefined" && activeBearing && activeBearing.designation)
-      ? activeBearing.designation.toUpperCase()
-      : key.toUpperCase();
-    omProdName1.textContent = /^(SKF|INA|FAG|NTN|SNR|NSK|TIMKEN)\b/i.test(desig.trim()) ? desig.trim() : ("SKF " + desig.trim());
+    const existingTechProd = (localStorage.getItem("tech_product") || "").trim();
+    if (existingTechProd) {
+      omProdName1.textContent = existingTechProd;
+    } else {
+      const desig = (typeof activeBearing !== "undefined" && activeBearing && activeBearing.designation)
+        ? activeBearing.designation.toUpperCase()
+        : key.toUpperCase();
+      omProdName1.textContent = /^(SKF|INA|FAG|NTN|SNR|NSK|TIMKEN)\b/i.test(desig.trim()) ? desig.trim() : ("SKF " + desig.trim());
+    }
   }
   const omProdName2 = document.getElementById("omProdName2");
   if (omProdName2) {
@@ -14466,6 +14472,14 @@ function loadBearingTcoDetails() {
     TCO_INPUTS.forEach(id => {
       const el = document.getElementById(id);
       if (el && data[id] !== undefined) {
+        // Do not overwrite omProdName1 with stale localStorage value if tech_product exists
+        if (id === "omProdName1") {
+          const activeP1 = (localStorage.getItem("tech_product") || "").trim();
+          if (activeP1) {
+            el.textContent = activeP1;
+            return;
+          }
+        }
         // Do not overwrite omProdName2 with stale localStorage value if inputGrease / active_interflon_grease exists
         if (id === "omProdName2") {
           const greaseSel = document.getElementById("inputGrease");
@@ -18360,7 +18374,57 @@ async function fetchRemoteGreaseTdsLookup(brandRaw, typeRaw) {
   }
 }
 
-function triggerCurrentGreaseAutoLookup() {
+function formatCurrentGreaseDisplayName(brandRaw, typeRaw) {
+  const b = String(brandRaw || "").trim();
+  const t = String(typeRaw || "").trim();
+  if (b && t) {
+    const bLow = b.toLowerCase();
+    const tLow = t.toLowerCase();
+    if (tLow === bLow || tLow.startsWith(bLow + " ")) {
+      return t;
+    }
+    return `${b} ${t}`;
+  }
+  return t || b || "";
+}
+
+function syncCurrentGreaseToTcoProduct(brandRaw, typeRaw) {
+  if (typeof window !== "undefined" && window.isGeneratingPdf) return;
+  const fullProductName = formatCurrentGreaseDisplayName(brandRaw, typeRaw);
+
+  try {
+    localStorage.setItem("tech_product", fullProductName);
+    localStorage.setItem("app_field_techProductInput", fullProductName);
+    localStorage.setItem("app_field_omTechProduct", fullProductName);
+    localStorage.setItem("current_grease_tco_synced", fullProductName);
+  } catch (e) {}
+
+  const techProdEl = document.getElementById("techProductInput");
+  if (techProdEl) techProdEl.value = fullProductName;
+
+  const omTechProdEl = document.getElementById("omTechProduct");
+  if (omTechProdEl) omTechProdEl.value = fullProductName;
+
+  const omProdName1El = document.getElementById("omProdName1");
+  if (omProdName1El) {
+    omProdName1El.textContent = fullProductName || "Conventioneel Vet";
+  }
+
+  try {
+    const existingRaw = localStorage.getItem("bearing_tco_data");
+    if (existingRaw) {
+      const parsed = JSON.parse(existingRaw) || {};
+      parsed["omProdName1"] = fullProductName || "Conventioneel Vet";
+      localStorage.setItem("bearing_tco_data", JSON.stringify(parsed));
+    }
+  } catch (e) {}
+
+  if (typeof updateOmMetadata === "function") {
+    try { updateOmMetadata(); } catch (e) {}
+  }
+}
+
+function triggerCurrentGreaseAutoLookup(syncToTco = false) {
   if (currentGreaseLocalTimer) clearTimeout(currentGreaseLocalTimer);
   if (currentGreaseRemoteTimer) clearTimeout(currentGreaseRemoteTimer);
   if (currentGreaseAbortCtrl) {
@@ -18376,6 +18440,10 @@ function triggerCurrentGreaseAutoLookup() {
 
   localStorage.setItem("current_grease_brand", brandVal);
   localStorage.setItem("current_grease_type", typeVal);
+
+  if (syncToTco) {
+    syncCurrentGreaseToTcoProduct(brandVal, typeVal);
+  }
 
   if (!brandVal && !typeVal) {
     currentGreaseActiveLookup = null;
@@ -18488,13 +18556,22 @@ function initCurrentGreaseLookupUI() {
     }
   } catch (e) {}
 
-  brandEl.addEventListener("input", () => {
+  // Indien reeds een Merk/Type ingevuld stond dat nog niet naar TCO gesynchroniseerd was, meteen bijwerken
+  if ((savedBrand || savedType) && localStorage.getItem("current_grease_tco_synced") === null) {
+    setTimeout(() => {
+      syncCurrentGreaseToTcoProduct(brandEl.value, typeEl.value);
+    }, 60);
+  }
+
+  const onManualGreaseFieldEdit = () => {
     populateCurrentGreaseDatalists();
-    triggerCurrentGreaseAutoLookup();
-  });
-  typeEl.addEventListener("input", () => {
-    triggerCurrentGreaseAutoLookup();
-  });
+    triggerCurrentGreaseAutoLookup(true);
+  };
+
+  brandEl.addEventListener("input", onManualGreaseFieldEdit);
+  brandEl.addEventListener("change", onManualGreaseFieldEdit);
+  typeEl.addEventListener("input", () => triggerCurrentGreaseAutoLookup(true));
+  typeEl.addEventListener("change", () => triggerCurrentGreaseAutoLookup(true));
 
   // Sluit modal met Escape
   document.addEventListener("keydown", (ev) => {
