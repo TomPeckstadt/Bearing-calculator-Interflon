@@ -12,7 +12,7 @@
     if (window.location.hostname === 'bearing-calculator-interflon.onrender.com') {
       window.location.replace('https://www.interflonapps.com' + window.location.pathname + window.location.search + window.location.hash);
     }
-    window.__APP_BUILD_VERSION = '20261213_2240';
+    window.__APP_BUILD_VERSION = '20261221_1114';
     (function() {
       if (window.location.protocol === 'file:') return;
       function checkLiveAppVersion() {
@@ -38,7 +38,7 @@
       setInterval(checkLiveAppVersion, 25000);
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=20261205_1512">
+  <link rel="stylesheet" href="style.css?v=20261221_1114">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 </head>
@@ -1525,9 +1525,17 @@
             </div>
 
             <div>
-              <h3 class="card-title" style="margin-bottom: 6px;" data-i18n="freeVolInitFillTitle">
-                Vrije Volume & Initiële Vulling
-              </h3>
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px;">
+                <h3 class="card-title" style="margin-bottom: 0;" data-i18n="freeVolInitFillTitle">
+                  Vrije Volume & Initiële Vulling
+                </h3>
+                <button type="button" id="btnOvergreaseAnim" class="discreet-video-btn" onclick="openOvergreaseAnimModal()" title="Animatie: Te veel vet beschadigt lagers" aria-label="Animatie: Te veel vet beschadigt lagers">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"></path>
+                    <rect x="2" y="6" width="14" height="12" rx="2"></rect>
+                  </svg>
+                </button>
+              </div>
               <div class="details-list">
                 <div class="detail-row">
                   <span class="detail-label" data-i18n="resFreeVolLabel">Vrije volume (V)</span>
@@ -4524,6 +4532,7 @@
 
           <!-- Live Editable Textarea -->
           <textarea id="executiveProposalText" style="flex: 1; min-height: 260px; width: 100%; border: none; outline: none; font-family: 'Consolas', 'Courier New', monospace; font-size: 12px; line-height: 1.55; color: #1e293b; background: transparent; resize: none;"></textarea>
+        </div>
       </div>
 
       <!-- Rode herinnering bijlage toevoegen -->
@@ -4556,13 +4565,13 @@
 
   <!-- JavaScript logic imports -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script src="interflon-data.js?v=20261213_2240"></script>
-  <script src="greases-tds-db.js?v=20261213_2240"></script>
-  <script src="bearings-db.js?v=20261213_2240"></script>
-  <script src="chains-db.js?v=20261213_2240"></script>
+  <script src="interflon-data.js?v=20261221_1114"></script>
+  <script src="greases-tds-db.js?v=20261221_1114"></script>
+  <script src="bearings-db.js?v=20261221_1114"></script>
+  <script src="chains-db.js?v=20261221_1114"></script>
   <script src="qrcode.min.js"></script>
-  <script src="i18n-engine.js?v=20261213_2240"></script>
-  <script src="app_v6.js?v=20261213_2240"></script>
+  <script src="i18n-engine.js?v=20261221_1114"></script>
+  <script src="app_v6.js?v=20261221_1114"></script>
 
   <!-- Interflon Oil Dispenser Information Modal (PowerPoint Viewer) -->
   <div id="oilDispenserInfoModal" class="modal-overlay hidden" style="z-index: 99999;">
@@ -4852,6 +4861,90 @@
       }
     }
   </script>
+  <!-- Geanimeerde Infographic Modal: Te veel vet beschadigt lagers -->
+  <div id="overgreaseAnimModal" class="modal-overlay hidden" style="z-index: 10020; padding: 12px; box-sizing: border-box;" onclick="if(event.target === this) closeOvergreaseAnimModal()">
+    <div class="overgrease-modal-dialog" role="dialog" aria-modal="true" aria-label="Te veel vet beschadigt lagers">
+      <iframe id="overgreaseAnimIframe" src="about:blank" title="Te veel vet beschadigt lagers — Geanimeerde Infographic" scrolling="no"></iframe>
+    </div>
+  </div>
+  <script>
+    (function() {
+      var OVERGREASE_MODAL_URL = 'te_veel_vet_beschadigt_lagers_infographic.html?modal=1';
+      var unloadTimer = null;
+      var iframeControlsHidden = false;
+
+      window.openOvergreaseAnimModal = function() {
+        var modal = document.getElementById('overgreaseAnimModal');
+        var iframe = document.getElementById('overgreaseAnimIframe');
+        if (!modal || !iframe) return;
+
+        if (unloadTimer) {
+          clearTimeout(unloadTimer);
+          unloadTimer = null;
+        }
+        iframeControlsHidden = false;
+
+        var currentSrc = iframe.getAttribute('src') || '';
+        if (!currentSrc || currentSrc === 'about:blank') {
+          iframe.setAttribute('src', OVERGREASE_MODAL_URL);
+        } else if (iframe.contentWindow) {
+          iframe.contentWindow.postMessage({ type: 'overgreaseAnimModal:requestHeight' }, '*');
+        }
+
+        modal.classList.remove('hidden');
+      };
+
+      window.closeOvergreaseAnimModal = function() {
+        var modal = document.getElementById('overgreaseAnimModal');
+        var iframe = document.getElementById('overgreaseAnimIframe');
+        if (!modal || modal.classList.contains('hidden')) return;
+
+        modal.classList.add('hidden');
+        iframeControlsHidden = false;
+
+        if (unloadTimer) clearTimeout(unloadTimer);
+        unloadTimer = setTimeout(function() {
+          if (modal.classList.contains('hidden') && iframe) {
+            iframe.setAttribute('src', 'about:blank');
+          }
+        }, 220);
+      };
+
+      window.addEventListener('message', function(event) {
+        var iframe = document.getElementById('overgreaseAnimIframe');
+        if (!iframe || event.source !== iframe.contentWindow) return;
+        var data = event.data;
+        if (!data || typeof data !== 'object') return;
+
+        if (data.type === 'overgreaseAnimModal:resize') {
+          var h = Number(data.height);
+          if (h > 100 && isFinite(h)) {
+            iframe.style.height = Math.ceil(h) + 'px';
+          }
+        } else if (data.type === 'overgreaseAnimModal:close') {
+          window.closeOvergreaseAnimModal();
+        } else if (data.type === 'overgreaseAnimModal:controlsState') {
+          iframeControlsHidden = !!data.hidden;
+        }
+      });
+
+      document.addEventListener('keydown', function(event) {
+        if (event.key !== 'Escape') return;
+        var modal = document.getElementById('overgreaseAnimModal');
+        if (!modal || modal.classList.contains('hidden')) return;
+
+        event.preventDefault();
+        var iframe = document.getElementById('overgreaseAnimIframe');
+        if (iframeControlsHidden && iframe && iframe.contentWindow) {
+          iframeControlsHidden = false;
+          iframe.contentWindow.postMessage({ type: 'overgreaseAnimModal:showControls' }, '*');
+        } else {
+          window.closeOvergreaseAnimModal();
+        }
+      });
+    })();
+  </script>
+
   <!-- Interflon Van Logout Animation Overlay -->
   <div id="vanLogoutOverlay" style="display: none; position: fixed; inset: 0; z-index: 999999; background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(6px); overflow: hidden; pointer-events: auto;">
     <!-- Road Surface -->

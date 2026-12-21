@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Te veel vet beschadigt lagers — Geanimeerde Infographic</title>
+  <script>
+    if (new URLSearchParams(window.location.search).get('modal') === '1') {
+      document.documentElement.classList.add('is-modal');
+    }
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #F4F5F7;
+      color: #1F2328;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Flat white modal presentation (?modal=1) without duplicate outer border/shadow */
+    html.is-modal,
+    html.is-modal body {
+      background-color: #FFFFFF !important;
+      min-height: 0 !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      display: block !important;
+      overflow: hidden;
+    }
+    html.is-modal #infographicRoot {
+      max-width: none !important;
+      border: none !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      background-color: #FFFFFF !important;
+    }
+    #btnCloseModal {
+      display: none;
+    }
+    html.is-modal #btnCloseModal {
+      display: inline-flex;
+    }
+
+    /* Smooth transitions for step cards and dynamic states */
+    .step-card {
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
+    }
+    .step-card.active {
+      border-color: #DC2626;
+      background-color: #FFFBF7;
+      box-shadow: 0 6px 18px -4px rgba(220, 38, 38, 0.16), 0 0 0 1px rgba(220, 38, 38, 0.15);
+      transform: translateY(-2px);
+    }
+    .step-card.active .step-badge {
+      background-color: #DC2626;
+      color: #FFFFFF;
+    }
+
+    /* Subtle pulse for alert tags */
+    @keyframes softPulse {
+      0%, 100% { transform: scale(1); opacity: 0.95; }
+      50% { transform: scale(1.04); opacity: 1; }
+    }
+    .alert-pulse {
+      animation: softPulse 1.6s ease-in-out infinite;
+    }
+    .paused .alert-pulse {
+      animation-play-state: paused;
+    }
+
+    /* Hide controls mode for clean screen recording */
+    .controls-hidden #controlBar {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-6px);
+    }
+    #controlBar {
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    /* Strictly side-by-side comparison grid (only stacks on very narrow phones < 420px) */
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      gap: 0.75rem;
+      align-items: stretch;
+    }
+    @media (max-width: 420px) {
+      .comparison-grid {
+        grid-template-columns: 1fr;
+      }
+      .vs-divider {
+        margin: 0.25rem auto;
+      }
+    }
+
+    /* Toast hint when hiding controls */
+    #recordingHint {
+      transition: opacity 0.35s ease;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-2 sm:p-3">
+
+  <!-- Main 16:9-friendly Infographic Canvas -->
+  <main id="infographicRoot" class="w-full max-w-[1280px] bg-white rounded-2xl shadow-lg border border-gray-200/90 px-4 py-3.5 sm:px-6 sm:py-4 relative overflow-hidden">
+
+    <!-- Subtle Recording Hint Toast (fades out automatically) -->
+    <div id="recordingHint" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-gray-900/90 text-white text-xs font-medium px-4 py-2 rounded-full shadow-lg pointer-events-none opacity-0">
+      Knoppen verborgen voor opname — klik ergens of druk op Esc om ze weer te tonen
+    </div>
+
+    <!-- TOP HEADER & CONTROLS -->
+    <header class="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-3 border-b border-gray-100">
+      <div>
+        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-[#1e293b] leading-tight">
+          Te veel vet beschadigt lagers
+        </h1>
+        <p class="text-xs sm:text-[13px] font-medium text-[#475569] mt-0.5 flex flex-wrap items-center gap-1.5">
+          <span class="text-[#d92d20] font-semibold">Oversmering</span>
+          <span class="text-gray-400">→</span>
+          <span>karnen</span>
+          <span class="text-gray-400">→</span>
+          <span class="text-orange-600 font-semibold">warmte</span>
+          <span class="text-gray-400">→</span>
+          <span>dunne olie</span>
+          <span class="text-gray-400">→</span>
+          <span class="text-[#d92d20] font-semibold">metaalslijtage</span>
+        </p>
+      </div>
+
+      <!-- Compact Control Bar -->
+      <div id="controlBar" class="flex items-center gap-1.5 shrink-0">
+        <button id="btnPlayPause" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-gray-100 hover:bg-gray-200 text-[#1e293b] border border-gray-200 transition cursor-pointer">
+          <svg id="iconPause" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
+            <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+            <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+          </svg>
+          <svg id="iconPlay" class="w-3.5 h-3.5 hidden" viewBox="0 0 24 24" fill="currentColor">
+            <polygon points="6,4 20,12 6,20"></polygon>
+          </svg>
+          <span id="labelPlayPause">Pauze</span>
+        </button>
+
+        <button id="btnRestart" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-gray-50 text-[#475569] border border-gray-200 transition cursor-pointer" title="Herstart vanaf stap 1">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
+          <span>Herstart</span>
+        </button>
+
+        <button id="btnHideControls" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-gray-50 text-[#475569] border border-gray-200 transition cursor-pointer" title="Verberg knoppen voor een schone schermopname">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+            <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+            <line x1="1" y1="1" x2="23" y2="23"></line>
+          </svg>
+          <span class="hidden sm:inline">Verberg knoppen</span>
+        </button>
+
+        <button id="btnCloseModal" type="button" class="items-center justify-center w-7 h-7 ml-0.5 rounded-lg text-[#94a3b8] hover:text-[#dc2626] hover:bg-[#fef2f2] transition cursor-pointer" title="Sluiten (Esc)" aria-label="Sluiten">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN SIDE-BY-SIDE COMPARISON SECTION -->
+    <section class="comparison-grid mb-3.5">
+
+      <!-- LEFT PANEL: JUISTE HOEVEELHEID -->
+      <div class="bg-[#F8FAF9] rounded-xl border border-emerald-200/80 p-3 flex flex-col justify-between min-w-0">
+        <!-- Badge -->
+        <div class="flex items-center justify-center mb-1.5">
+          <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#16a34a] text-white text-[11px] font-bold tracking-wide uppercase shadow-sm">
+            <span>✓</span> JUISTE HOEVEELHEID
+          </span>
+        </div>
+
+        <!-- Bearing + Thermometer Row -->
+        <div class="flex items-center justify-center gap-2 sm:gap-3 my-0.5">
+          <!-- Left Thermometer -->
+          <div class="flex flex-col items-center shrink-0">
+            <span class="text-[9px] font-bold tracking-wider text-gray-500 uppercase mb-0.5">TEMP</span>
+            <svg width="28" height="106" viewBox="0 0 34 126" class="overflow-visible">
+              <rect x="11" y="6" width="12" height="94" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2" />
+              <line x1="25" y1="22" x2="29" y2="22" stroke="#94A3B8" stroke-width="1.5" />
+              <line x1="25" y1="42" x2="29" y2="42" stroke="#94A3B8" stroke-width="1.5" />
+              <line x1="25" y1="62" x2="29" y2="62" stroke="#94A3B8" stroke-width="1.5" />
+              <line x1="25" y1="82" x2="29" y2="82" stroke="#94A3B8" stroke-width="1.5" />
+              <rect x="14" y="62" width="6" height="40" rx="3" fill="#16a34a" />
+              <circle cx="17" cy="105" r="11" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2" />
+              <circle cx="17" cy="105" r="7.5" fill="#16a34a" />
+              <circle cx="14.5" cy="102.5" r="2" fill="#86EFAC" opacity="0.7" />
+            </svg>
+            <span class="text-[10px] font-bold text-[#16a34a] mt-0.5">normaal</span>
+          </div>
+
+          <!-- Left Animated Bearing SVG (360° distributed grease, NO oil bath) -->
+          <div class="relative flex flex-col items-center min-w-0">
+            <svg id="healthyBearingSvg" viewBox="0 0 220 220" class="w-[140px] h-[140px] sm:w-[168px] sm:h-[168px] md:w-[180px] md:h-[180px]">
+              <defs>
+                <!-- Steel Gradients -->
+                <linearGradient id="steelOuter" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#E2E8F0" />
+                  <stop offset="35%" stop-color="#94A3B8" />
+                  <stop offset="65%" stop-color="#CBD5E1" />
+                  <stop offset="100%" stop-color="#64748B" />
+                </linearGradient>
+                <linearGradient id="steelInner" x1="100%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#CBD5E1" />
+                  <stop offset="50%" stop-color="#64748B" />
+                  <stop offset="100%" stop-color="#94A3B8" />
+                </linearGradient>
+                <radialGradient id="ballSteel" cx="35%" cy="30%" r="65%">
+                  <stop offset="0%" stop-color="#FFFFFF" />
+                  <stop offset="35%" stop-color="#CBD5E1" />
+                  <stop offset="75%" stop-color="#64748B" />
+                  <stop offset="100%" stop-color="#334155" />
+                </radialGradient>
+                <radialGradient id="greaseBlobGrad" cx="40%" cy="35%" r="65%">
+                  <stop offset="0%" stop-color="#FDE68A" />
+                  <stop offset="55%" stop-color="#F59E0B" />
+                  <stop offset="100%" stop-color="#D97706" />
+                </radialGradient>
+                <clipPath id="cavityClipLeft">
+                  <path d="M110,28 A82,82 0 1,0 110,192 A82,82 0 1,0 110,28 Z M110,66 A44,44 0 1,1 110,154 A44,44 0 1,1 110,66 Z" clip-rule="evenodd" />
+                </clipPath>
+              </defs>
+
+              <!-- Outer Ring -->
+              <circle cx="110" cy="110" r="102" fill="url(#steelOuter)" stroke="#475569" stroke-width="2" />
+              <!-- Open Clean Cavity (~2/3 free air space) -->
+              <circle cx="110" cy="110" r="82" fill="#F8FAFC" stroke="#64748B" stroke-width="1.5" />
+
+              <!-- Thin adhering grease film around full 360° outer & inner raceways -->
+              <g clip-path="url(#cavityClipLeft)">
+                <circle cx="110" cy="110" r="80" fill="none" stroke="#F59E0B" stroke-width="4.5" stroke-dasharray="16 7 10 5" opacity="0.65" />
+                <circle cx="110" cy="110" r="46" fill="none" stroke="#FBBF24" stroke-width="3.5" stroke-dasharray="12 6 8 5" opacity="0.65" />
+              </g>
+
+              <!-- Rotating Cage, Distributed 360° Semi-Solid Grease Pockets & 8 Steel Balls -->
+              <g id="healthyRotor">
+                <!-- Organic semi-solid grease pockets distributed evenly around all 8 balls (injected via JS) -->
+                <g id="healthyGreasePockets"></g>
+                <!-- Cage Ring -->
+                <circle cx="110" cy="110" r="63" fill="none" stroke="#94A3B8" stroke-width="5.5" stroke-dasharray="14 10" opacity="0.85" />
+                <!-- 8 Balls -->
+                <g id="healthyBalls"></g>
+              </g>
+
+              <!-- Inner Ring -->
+              <circle cx="110" cy="110" r="44" fill="url(#steelInner)" stroke="#475569" stroke-width="2" />
+              <!-- Shaft Bore -->
+              <circle cx="110" cy="110" r="24" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2" />
+              <!-- Subtle shaft rotation indicator -->
+              <g id="healthyShaftMark">
+                <line x1="110" y1="88" x2="110" y2="96" stroke="#16a34a" stroke-width="2.5" stroke-linecap="round" />
+              </g>
+
+              <!-- Callout dashed circle on bottom ball -->
+              <circle cx="110" cy="173" r="18" fill="none" stroke="#16a34a" stroke-width="1.8" stroke-dasharray="4 3" />
+            </svg>
+            <p class="text-[11px] font-semibold text-[#1e293b] mt-1 text-center leading-tight">
+              Ongeveer ⅓ vol — vet verdeeld over het hele lager, ruimte om te bewegen
+            </p>
+          </div>
+        </div>
+
+        <!-- Magnified Circular Zoom Callout (Healthy) -->
+        <div class="mt-2 pt-2 border-t border-emerald-200/70 flex items-center justify-center gap-3">
+          <div class="relative shrink-0">
+            <svg width="96" height="96" viewBox="0 0 130 130" class="w-[82px] h-[82px] sm:w-[96px] sm:h-[96px] rounded-full shadow-md border-[3px] border-[#16a34a] bg-white">
+              <defs>
+                <clipPath id="zoomClipLeft">
+                  <circle cx="65" cy="65" r="62" />
+                </clipPath>
+                <linearGradient id="thickOilGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#FDE68A" />
+                  <stop offset="50%" stop-color="#F59E0B" />
+                  <stop offset="100%" stop-color="#B45309" />
+                </linearGradient>
+                <radialGradient id="zoomBallGrad" cx="35%" cy="30%" r="70%">
+                  <stop offset="0%" stop-color="#FFFFFF" />
+                  <stop offset="40%" stop-color="#CBD5E1" />
+                  <stop offset="85%" stop-color="#64748B" />
+                  <stop offset="100%" stop-color="#334155" />
+                </radialGradient>
+              </defs>
+              <g clip-path="url(#zoomClipLeft)">
+                <rect x="0" y="0" width="130" height="130" fill="#FFFBEB" />
+                <!-- Thick Glowing Oil Film -->
+                <rect x="0" y="72" width="130" height="30" fill="url(#thickOilGrad)" />
+                <g id="healthyOilFlow" stroke="#FEF3C7" stroke-width="2" stroke-linecap="round" opacity="0.85">
+                  <line x1="10" y1="84" x2="34" y2="84" />
+                  <line x1="55" y1="90" x2="82" y2="90" />
+                  <line x1="96" y1="82" x2="120" y2="82" />
+                </g>
+                <!-- Smooth Metal Raceway -->
+                <rect x="0" y="96" width="130" height="36" fill="#64748B" />
+                <line x1="0" y1="96" x2="130" y2="96" stroke="#334155" stroke-width="2" />
+
+                <!-- Rolling Bearing Ball -->
+                <g id="zoomHealthyBall">
+                  <circle cx="65" cy="40" r="34" fill="url(#zoomBallGrad)" stroke="#475569" stroke-width="1.5" />
+                  <path d="M51,32 A16,16 0 0,1 79,32" fill="none" stroke="#16a34a" stroke-width="2.5" stroke-linecap="round" />
+                  <polygon points="81,35 74,31 79,26" fill="#16a34a" />
+                </g>
+
+                <!-- Film thickness indicator -->
+                <line x1="108" y1="74" x2="108" y2="94" stroke="#16a34a" stroke-width="2" />
+                <polygon points="108,73 105,78 111,78" fill="#16a34a" />
+                <polygon points="108,95 105,90 111,90" fill="#16a34a" />
+              </g>
+            </svg>
+          </div>
+          <div class="text-left min-w-0">
+            <div class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-800 bg-emerald-100/90 px-2 py-0.5 rounded-full mb-1">
+              <span>●</span> kogel rolt
+            </div>
+            <p class="text-xs font-bold text-[#1e293b] leading-snug">
+              Dikke oliefilm houdt metaal gescheiden
+            </p>
+            <p class="text-[11px] text-[#475569] mt-0.5 leading-snug">
+              Weinig weerstand en lage bedrijfstemperatuur.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- CENTER VS DIVIDER -->
+      <div class="vs-divider flex items-center justify-center">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white border-2 border-gray-200 shadow-sm flex items-center justify-center text-[11px] font-extrabold tracking-wider text-gray-500">
+          VS
+        </div>
+      </div>
+
+      <!-- RIGHT PANEL: TE VEEL VET -->
+      <div class="bg-[#FFF9F8] rounded-xl border border-red-200/90 p-3 flex flex-col justify-between min-w-0">
+        <!-- Badge -->
+        <div class="flex items-center justify-center mb-1.5">
+          <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#d92d20] text-white text-[11px] font-bold tracking-wide uppercase shadow-sm">
+            <span>✕</span> TE VEEL VET
+          </span>
+        </div>
+
+        <!-- Bearing + Thermometer Row -->
+        <div class="flex items-center justify-center gap-2 sm:gap-3 my-0.5">
+          <!-- Right Animated Bearing SVG -->
+          <div class="relative flex flex-col items-center min-w-0">
+            <!-- Label: vet uit afdichtingen geperst -->
+            <div class="hidden md:flex items-center gap-1 absolute -left-6 top-2 z-10 bg-white/95 border border-amber-300 shadow-sm rounded-md px-1.5 py-0.5 text-[9px] font-bold text-amber-800 leading-tight max-w-[84px] text-center">
+              vet uit afdichtingen geperst
+            </div>
+
+            <svg id="overgreasedBearingSvg" viewBox="0 0 220 220" class="w-[140px] h-[140px] sm:w-[168px] sm:h-[168px] md:w-[180px] md:h-[180px] overflow-visible">
+              <defs>
+                <radialGradient id="heatAuraGrad" cx="50%" cy="50%" r="50%">
+                  <stop offset="40%" stop-color="#EF4444" stop-opacity="0.55" />
+                  <stop offset="75%" stop-color="#F97316" stop-opacity="0.25" />
+                  <stop offset="100%" stop-color="#F97316" stop-opacity="0" />
+                </radialGradient>
+                <radialGradient id="overGreaseGrad" cx="50%" cy="50%" r="50%">
+                  <stop offset="25%" stop-color="#B45309" />
+                  <stop offset="65%" stop-color="#DC2626" />
+                  <stop offset="100%" stop-color="#7F1D1D" />
+                </radialGradient>
+              </defs>
+
+              <!-- Dynamic Pulsing Thermal Glow -->
+              <circle id="heatAura" cx="110" cy="110" r="118" fill="url(#heatAuraGrad)" opacity="0.4" />
+
+              <!-- Animated Grease Blobs Squeezing Out Past Seals -->
+              <g id="squeezedGreaseGroup">
+                <circle class="grease-blob" cx="24" cy="68" r="6" fill="#D97706" />
+                <circle class="grease-blob" cx="18" cy="145" r="5" fill="#B45309" />
+                <circle class="grease-blob" cx="196" cy="72" r="5.5" fill="#D97706" />
+                <circle class="grease-blob" cx="198" cy="148" r="6" fill="#B45309" />
+              </g>
+
+              <!-- Outer Ring -->
+              <circle cx="110" cy="110" r="102" fill="url(#steelOuter)" stroke="#7F1D1D" stroke-width="2" />
+
+              <!-- 100% Packed Cavity with Heated Amber-Red Grease -->
+              <circle cx="110" cy="110" r="82" fill="url(#overGreaseGrad)" stroke="#7F1D1D" stroke-width="1.5" />
+
+              <!-- Churning Swirl Lines inside Grease -->
+              <g id="churnSwirls" fill="none" stroke="#FDE68A" stroke-width="2" stroke-linecap="round" opacity="0.65">
+                <path d="M55,70 A64,64 0 0,1 140,52" stroke-dasharray="10 8" />
+                <path d="M168,95 A64,64 0 0,1 130,168" stroke-dasharray="8 9" />
+                <path d="M80,165 A64,64 0 0,1 48,100" stroke-dasharray="11 7" />
+              </g>
+
+              <!-- Struggling Rotor (Balls + Cage) -->
+              <g id="overgreasedRotor">
+                <circle cx="110" cy="110" r="63" fill="none" stroke="#FCA5A5" stroke-width="5.5" stroke-dasharray="14 10" opacity="0.65" />
+                <g id="overgreasedBalls"></g>
+              </g>
+
+              <!-- Inner Ring -->
+              <circle cx="110" cy="110" r="44" fill="url(#steelInner)" stroke="#7F1D1D" stroke-width="2" />
+              <!-- Shaft Bore -->
+              <circle cx="110" cy="110" r="24" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2" />
+              <g id="overgreasedShaftMark">
+                <line x1="110" y1="88" x2="110" y2="96" stroke="#d92d20" stroke-width="2.5" stroke-linecap="round" />
+              </g>
+
+              <!-- Callout dashed circle on bottom ball -->
+              <circle cx="110" cy="173" r="18" fill="none" stroke="#FEF08A" stroke-width="2" stroke-dasharray="4 3" />
+            </svg>
+            <p class="text-[11px] font-semibold text-[#d92d20] mt-1 text-center leading-tight">
+              100% volgepropt — geen vrije ruimte, vet perst uit afdichtingen
+            </p>
+          </div>
+
+          <!-- Right Thermometer (Dynamic HEET) -->
+          <div class="flex flex-col items-center shrink-0">
+            <span class="text-[9px] font-bold tracking-wider text-gray-500 uppercase mb-0.5">TEMP</span>
+            <svg width="28" height="106" viewBox="0 0 34 126" class="overflow-visible">
+              <rect x="11" y="6" width="12" height="94" rx="6" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="2" />
+              <line x1="25" y1="22" x2="29" y2="22" stroke="#EF4444" stroke-width="1.5" />
+              <line x1="25" y1="42" x2="29" y2="42" stroke="#F97316" stroke-width="1.5" />
+              <line x1="25" y1="62" x2="29" y2="62" stroke="#F59E0B" stroke-width="1.5" />
+              <line x1="25" y1="82" x2="29" y2="82" stroke="#94A3B8" stroke-width="1.5" />
+              <rect id="hotMercury" x="14" y="14" width="6" height="88" rx="3" fill="#d92d20" />
+              <circle cx="17" cy="105" r="11" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="2" />
+              <circle cx="17" cy="105" r="7.5" fill="#d92d20" />
+              <circle cx="14.5" cy="102.5" r="2" fill="#FECACA" opacity="0.85" />
+            </svg>
+            <span class="text-[10px] font-extrabold text-[#d92d20] mt-0.5 tracking-wide">HEET</span>
+          </div>
+        </div>
+
+        <!-- Magnified Circular Zoom Callout (Over-greased) -->
+        <div class="mt-2 pt-2 border-t border-red-200/70 flex items-center justify-center gap-3">
+          <div class="relative shrink-0">
+            <svg width="96" height="96" viewBox="0 0 130 130" class="w-[82px] h-[82px] sm:w-[96px] sm:h-[96px] rounded-full shadow-md border-[3px] border-[#d92d20] bg-white">
+              <defs>
+                <clipPath id="zoomClipRight">
+                  <circle cx="65" cy="65" r="62" />
+                </clipPath>
+              </defs>
+              <g clip-path="url(#zoomClipRight)">
+                <rect x="0" y="0" width="130" height="130" fill="#FEF2F2" />
+                <rect x="0" y="88" width="130" height="7" fill="#F97316" opacity="0.45" />
+                <path d="M0,95 L12,91 L22,96 L35,89 L46,95 L56,87 L65,93 L74,87 L86,95 L98,89 L110,95 L120,90 L130,95 L130,132 L0,132 Z" fill="#475569" stroke="#1E293B" stroke-width="1.5" />
+
+                <!-- Skidding / Vibrating Bearing Ball -->
+                <g id="zoomSkiddingBall">
+                  <circle cx="65" cy="54" r="34" fill="url(#zoomBallGrad)" stroke="#7F1D1D" stroke-width="1.5" />
+                  <line x1="46" y1="54" x2="82" y2="54" stroke="#d92d20" stroke-width="3" stroke-linecap="round" />
+                  <polygon points="86,54 78,49 78,59" fill="#d92d20" />
+                </g>
+
+                <!-- Flashing Red Friction / Metal-Contact Sparks -->
+                <g id="frictionSparks">
+                  <path d="M56,88 L50,80 M56,88 L60,79 M56,88 L47,87" stroke="#EF4444" stroke-width="2.2" stroke-linecap="round" />
+                  <path d="M74,88 L81,80 M74,88 L71,78 M74,88 L84,87" stroke="#F59E0B" stroke-width="2.2" stroke-linecap="round" />
+                  <circle cx="56" cy="88" r="3.5" fill="#FEF08A" stroke="#d92d20" stroke-width="1.5" />
+                  <circle cx="74" cy="88" r="3.5" fill="#FEF08A" stroke="#d92d20" stroke-width="1.5" />
+                </g>
+              </g>
+            </svg>
+          </div>
+
+          <div class="text-left min-w-0">
+            <div class="flex flex-wrap items-center gap-1 mb-1">
+              <span class="inline-flex items-center gap-1 text-[10px] font-bold text-[#d92d20] bg-red-100 px-2 py-0.5 rounded-full">
+                ● kogel slipt, oppervlakken glijden
+              </span>
+              <span class="alert-pulse inline-flex items-center text-[10px] font-bold text-white bg-[#d92d20] px-2 py-0.5 rounded-full">
+                oververhitting!
+              </span>
+            </div>
+            <p class="text-xs font-bold text-[#1e293b] leading-snug">
+              Hete, dunne olie – metaalpieken raken elkaar
+            </p>
+            <p class="text-[11px] font-medium text-orange-700 mt-0.5 leading-snug">
+              Hete olie wordt zo dun als water!
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6-STEP FAILURE SEQUENCE (3x2 Grid) -->
+    <section aria-label="6 stappen van oversmering" class="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-2.5">
+      <!-- Step 1 -->
+      <button type="button" data-step="0" class="step-card text-left bg-white border border-gray-200 rounded-xl p-2.5 relative overflow-hidden cursor-pointer focus:outline-none">
+        <div class="flex items-start gap-2">
+          <span class="step-badge shrink-0 w-5 h-5 rounded-full bg-gray-100 text-gray-700 text-[11px] font-extrabold flex items-center justify-center transition-colors">1</span>
+          <div>
+            <h3 class="text-xs font-bold text-[#1e293b] leading-tight">1. Volgepropt</h3>
+            <p class="text-[11px] text-[#475569] mt-0.5 leading-snug">Geen vrije ruimte meer; het vet kan nergens heen.</p>
+          </div>
+        </div>
+        <div class="step-progress absolute bottom-0 left-0 h-[3px] bg-[#d92d20] w-0"></div>
+      </button>
+
+      <!-- Step 2 -->
+      <button type="button" data-step="1" class="step-card text-left bg-white border border-gray-200 rounded-xl p-2.5 relative overflow-hidden cursor-pointer focus:outline-none">
+        <div class="flex items-start gap-2">
+          <span class="step-badge shrink-0 w-5 h-5 rounded-full bg-gray-100 text-gray-700 text-[11px] font-extrabold flex items-center justify-center transition-colors">2</span>
+          <div>
+            <h3 class="text-xs font-bold text-[#1e293b] leading-tight">2. Karnen</h3>
+            <p class="text-[11px] text-[#475569] mt-0.5 leading-snug">Kogels en kooi ploegen door dik vet (zoals rennen door diep water).</p>
+          </div>
+        </div>
+        <div class="step-progress absolute bottom-0 left-0 h-[3px] bg-[#d92d20] w-0"></div>
+      </button>
+
+      <!-- Step 3 -->
+      <button type="button" data-step="2" class="step-card text-left bg-white border border-gray-200 rounded-xl p-2.5 relative overflow-hidden cursor-pointer focus:outline-none">
+        <div class="flex items-start gap-2">
+          <span class="step-badge shrink-0 w-5 h-5 rounded-full bg-gray-100 text-gray-700 text-[11px] font-extrabold flex items-center justify-center transition-colors">3</span>
+          <div>
+            <h3 class="text-xs font-bold text-[#1e293b] leading-tight">3. Extra belasting</h3>
+            <p class="text-[11px] text-[#475569] mt-0.5 leading-snug">Weerstand remt kogels af; ze gaan slippen in plaats van rollen.</p>
+          </div>
+        </div>
+        <div class="step-progress absolute bottom-0 left-0 h-[3px] bg-[#d92d20] w-0"></div>
+      </button>
+
+      <!-- Step 4 -->
+      <button type="button" data-step="3" class="step-card text-left bg-white border border-gray-200 rounded-xl p-2.5 relative overflow-hidden cursor-pointer focus:outline-none">
+        <div class="flex items-start gap-2">
+          <span class="step-badge shrink-0 w-5 h-5 rounded-full bg-gray-100 text-gray-700 text-[11px] font-extrabold flex items-center justify-center transition-colors">4</span>
+          <div>
+            <h3 class="text-xs font-bold text-[#1e293b] leading-tight">4. Warmteontwikkeling</h3>
+            <p class="text-[11px] text-[#475569] mt-0.5 leading-snug">Interne wrijving zet verspilde energie direct om in hitte.</p>
+          </div>
+        </div>
+        <div class="step-progress absolute bottom-0 left-0 h-[3px] bg-[#d92d20] w-0"></div>
+      </button>
+
+      <!-- Step 5 -->
+      <button type="button" data-step="4" class="step-card text-left bg-white border border-gray-200 rounded-xl p-2.5 relative overflow-hidden cursor-pointer focus:outline-none">
+        <div class="flex items-start gap-2">
+          <span class="step-badge shrink-0 w-5 h-5 rounded-full bg-gray-100 text-gray-700 text-[11px] font-extrabold flex items-center justify-center transition-colors">5</span>
+          <div>
+            <h3 class="text-xs font-bold text-[#1e293b] leading-tight">5. Vet wordt dunner</h3>
+            <p class="text-[11px] text-[#475569] mt-0.5 leading-snug">Hete olie wordt vloeibaar, bloedt uit en veroudert versneld.</p>
+          </div>
+        </div>
+        <div class="step-progress absolute bottom-0 left-0 h-[3px] bg-[#d92d20] w-0"></div>
+      </button>
+
+      <!-- Step 6 -->
+      <button type="button" data-step="5" class="step-card text-left bg-white border border-gray-200 rounded-xl p-2.5 relative overflow-hidden cursor-pointer focus:outline-none">
+        <div class="flex items-start gap-2">
+          <span class="step-badge shrink-0 w-5 h-5 rounded-full bg-gray-100 text-gray-700 text-[11px] font-extrabold flex items-center justify-center transition-colors">6</span>
+          <div>
+            <h3 class="text-xs font-bold text-[#1e293b] leading-tight">6. Smeerfilm bezwijkt</h3>
+            <p class="text-[11px] text-[#475569] mt-0.5 leading-snug">Metaalpieken raken elkaar: slijtage, geluid en vroegtijdig falen.</p>
+          </div>
+        </div>
+        <div class="step-progress absolute bottom-0 left-0 h-[3px] bg-[#d92d20] w-0"></div>
+      </button>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+      const isModalMode = document.documentElement.classList.contains('is-modal');
+
+      function postToParent(payload) {
+        if (isModalMode && window.parent && window.parent !== window) {
+          window.parent.postMessage(payload, '*');
+        }
+      }
+
+      // Helper to populate 8 metallic steel balls around r=63
+      function populateBalls(containerId) {
+        const container = document.getElementById(containerId);
+        const numBalls = 8;
+        const radius = 63;
+        const cx = 110;
+        const cy = 110;
+        for (let i = 0; i < numBalls; i++) {
+          const angle = (i * 2 * Math.PI) / numBalls;
+          const bx = cx + radius * Math.cos(angle);
+          const by = cy + radius * Math.sin(angle);
+          const circle = document.createElementNS(SVG_NS, 'circle');
+          circle.setAttribute('cx', bx.toFixed(2));
+          circle.setAttribute('cy', by.toFixed(2));
+          circle.setAttribute('r', '13.5');
+          circle.setAttribute('fill', 'url(#ballSteel)');
+          circle.setAttribute('stroke', '#334155');
+          circle.setAttribute('stroke-width', '1.4');
+          container.appendChild(circle);
+        }
+      }
+
+      // Helper to populate organic, semi-solid grease pockets evenly around the full 360° bearing
+      function populateDistributedGrease(containerId) {
+        const container = document.getElementById(containerId);
+        const numBalls = 8;
+        const cx = 110;
+        const cy = 110;
+        for (let i = 0; i < numBalls; i++) {
+          const baseAngle = (i * 2 * Math.PI) / numBalls;
+          // Trailing semi-solid grease pocket nestled near each ball & cage pocket (leaving ~2/3 open air space)
+          const pocketAngle = baseAngle + 0.24;
+          const px = cx + 66 * Math.cos(pocketAngle);
+          const py = cy + 66 * Math.sin(pocketAngle);
+          const deg = (pocketAngle * 180) / Math.PI;
+
+          const blob = document.createElementNS(SVG_NS, 'ellipse');
+          blob.setAttribute('cx', px.toFixed(2));
+          blob.setAttribute('cy', py.toFixed(2));
+          blob.setAttribute('rx', i % 2 === 0 ? '9.5' : '8');
+          blob.setAttribute('ry', i % 2 === 0 ? '6.5' : '5.5');
+          blob.setAttribute('transform', `rotate(${deg.toFixed(1)} ${px.toFixed(2)} ${py.toFixed(2)})`);
+          blob.setAttribute('fill', 'url(#greaseBlobGrad)');
+          blob.setAttribute('opacity', '0.9');
+          container.appendChild(blob);
+
+          // Small secondary grease dab clinging to the outer raceway
+          const dabAngle = baseAngle - 0.2;
+          const dx = cx + 75 * Math.cos(dabAngle);
+          const dy = cy + 75 * Math.sin(dabAngle);
+          const dab = document.createElementNS(SVG_NS, 'circle');
+          dab.setAttribute('cx', dx.toFixed(2));
+          dab.setAttribute('cy', dy.toFixed(2));
+          dab.setAttribute('r', i % 2 === 0 ? '4.2' : '3.5');
+          dab.setAttribute('fill', '#F59E0B');
+          dab.setAttribute('opacity', '0.82');
+          container.appendChild(dab);
+        }
+      }
+
+      populateDistributedGrease('healthyGreasePockets');
+      populateBalls('healthyBalls');
+      populateBalls('overgreasedBalls');
+
+      // DOM References
+      const root = document.getElementById('infographicRoot');
+      const healthyRotor = document.getElementById('healthyRotor');
+      const healthyShaftMark = document.getElementById('healthyShaftMark');
+      const healthyOilFlow = document.getElementById('healthyOilFlow');
+      const zoomHealthyBall = document.getElementById('zoomHealthyBall');
+
+      const overgreasedRotor = document.getElementById('overgreasedRotor');
+      const overgreasedShaftMark = document.getElementById('overgreasedShaftMark');
+      const churnSwirls = document.getElementById('churnSwirls');
+      const heatAura = document.getElementById('heatAura');
+      const hotMercury = document.getElementById('hotMercury');
+      const zoomSkiddingBall = document.getElementById('zoomSkiddingBall');
+      const frictionSparks = document.getElementById('frictionSparks');
+      const greaseBlobs = document.querySelectorAll('.grease-blob');
+
+      const stepCards = Array.from(document.querySelectorAll('.step-card'));
+      const btnPlayPause = document.getElementById('btnPlayPause');
+      const btnRestart = document.getElementById('btnRestart');
+      const iconPause = document.getElementById('iconPause');
+      const iconPlay = document.getElementById('iconPlay');
+      const labelPlayPause = document.getElementById('labelPlayPause');
+      const btnHideControls = document.getElementById('btnHideControls');
+      const btnCloseModal = document.getElementById('btnCloseModal');
+      const recordingHint = document.getElementById('recordingHint');
+
+      // Animation State
+      const STEP_DURATION = 2800; // 2.8 seconds per step
+      let isPlaying = true;
+      let currentStep = 0;
+      let stepElapsed = 0;
+      let totalTime = 0;
+      let lastTimestamp = null;
+
+      let healthyAngle = 0;
+      let overgreasedAngle = 0;
+      let zoomBallAngle = 0;
+
+      // Target intensity profiles per step (0..5) for dynamic storytelling
+      const stepProfiles = [
+        { mercuryY: 42, heatBase: 0.25, sparkChance: 0.25 }, // 1. Volgepropt
+        { mercuryY: 34, heatBase: 0.40, sparkChance: 0.35 }, // 2. Karnen
+        { mercuryY: 26, heatBase: 0.55, sparkChance: 0.50 }, // 3. Extra belasting
+        { mercuryY: 19, heatBase: 0.72, sparkChance: 0.70 }, // 4. Warmteontwikkeling
+        { mercuryY: 14, heatBase: 0.85, sparkChance: 0.85 }, // 5. Vet wordt dunner
+        { mercuryY: 10, heatBase: 1.00, sparkChance: 1.00 }  // 6. Smeerfilm bezwijkt
+      ];
+      let currentMercuryY = stepProfiles[0].mercuryY;
+
+      function setActiveStep(index, resetProgress = true) {
+        currentStep = index;
+        if (resetProgress) stepElapsed = 0;
+
+        stepCards.forEach((card, i) => {
+          const bar = card.querySelector('.step-progress');
+          if (i === currentStep) {
+            card.classList.add('active');
+          } else {
+            card.classList.remove('active');
+            bar.style.width = '0%';
+          }
+        });
+      }
+
+      // Click any step card to jump directly to it
+      stepCards.forEach((card, index) => {
+        card.addEventListener('click', (e) => {
+          e.stopPropagation();
+          setActiveStep(index, true);
+        });
+      });
+
+      // Play / Pause toggle
+      function togglePlayPause(e) {
+        if (e) e.stopPropagation();
+        isPlaying = !isPlaying;
+        if (isPlaying) {
+          root.classList.remove('paused');
+          iconPause.classList.remove('hidden');
+          iconPlay.classList.add('hidden');
+          labelPlayPause.textContent = 'Pauze';
+          lastTimestamp = performance.now();
+        } else {
+          root.classList.add('paused');
+          iconPause.classList.add('hidden');
+          iconPlay.classList.remove('hidden');
+          labelPlayPause.textContent = 'Afspelen';
+        }
+      }
+      btnPlayPause.addEventListener('click', togglePlayPause);
+
+      // Restart button (jumps back to step 1 and ensures playback is running)
+      btnRestart.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setActiveStep(0, true);
+        if (!isPlaying) togglePlayPause();
+      });
+
+      // Hide / Show controls for clean screen recording
+      let hintTimeout = null;
+      function hideControls(e) {
+        if (e) e.stopPropagation();
+        root.classList.add('controls-hidden');
+        postToParent({ type: 'overgreaseAnimModal:controlsState', hidden: true });
+        recordingHint.style.opacity = '1';
+        clearTimeout(hintTimeout);
+        hintTimeout = setTimeout(() => {
+          recordingHint.style.opacity = '0';
+        }, 2400);
+      }
+
+      function showControls() {
+        if (root.classList.contains('controls-hidden')) {
+          root.classList.remove('controls-hidden');
+          recordingHint.style.opacity = '0';
+          postToParent({ type: 'overgreaseAnimModal:controlsState', hidden: false });
+        }
+      }
+
+      btnHideControls.addEventListener('click', hideControls);
+      if (btnCloseModal) {
+        btnCloseModal.addEventListener('click', (e) => {
+          e.stopPropagation();
+          postToParent({ type: 'overgreaseAnimModal:close' });
+        });
+      }
+      document.addEventListener('click', showControls);
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (root.classList.contains('controls-hidden')) {
+            e.preventDefault();
+            showControls();
+          } else if (isModalMode) {
+            e.preventDefault();
+            postToParent({ type: 'overgreaseAnimModal:close' });
+          }
+        }
+        if (e.key === ' ' && e.target === document.body) {
+          e.preventDefault();
+          togglePlayPause();
+        }
+      });
+
+      // ResizeObserver height synchronization to parent modal iframe
+      if (isModalMode && window.parent && window.parent !== window) {
+        let lastPostedHeight = 0;
+        const syncModalHeight = () => {
+          const h = Math.ceil(root.getBoundingClientRect().height);
+          if (h > 0 && h !== lastPostedHeight) {
+            lastPostedHeight = h;
+            postToParent({ type: 'overgreaseAnimModal:resize', height: h });
+          }
+        };
+
+        if (typeof ResizeObserver !== 'undefined') {
+          const ro = new ResizeObserver(() => syncModalHeight());
+          ro.observe(root);
+        }
+        window.addEventListener('load', syncModalHeight);
+        window.addEventListener('resize', syncModalHeight);
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(syncModalHeight).catch(() => {});
+        }
+        window.addEventListener('message', (ev) => {
+          if (!ev.data || typeof ev.data !== 'object') return;
+          if (ev.data.type === 'overgreaseAnimModal:showControls') {
+            showControls();
+          } else if (ev.data.type === 'overgreaseAnimModal:requestHeight') {
+            lastPostedHeight = 0;
+            syncModalHeight();
+          }
+        });
+        requestAnimationFrame(syncModalHeight);
+      }
+
+      // Initialize first step
+      setActiveStep(0, true);
+
+      // Main 60fps Animation Loop
+      function animate(timestamp) {
+        if (lastTimestamp === null) lastTimestamp = timestamp;
+        const dt = Math.min(timestamp - lastTimestamp, 64); // clamp delta
+        lastTimestamp = timestamp;
+
+        if (isPlaying) {
+          totalTime += dt;
+          stepElapsed += dt;
+
+          // Advance step every 2.8s
+          if (stepElapsed >= STEP_DURATION) {
+            stepElapsed = stepElapsed % STEP_DURATION;
+            setActiveStep((currentStep + 1) % stepCards.length, false);
+          }
+
+          // Update active step progress bar
+          const progressPct = Math.min(100, (stepElapsed / STEP_DURATION) * 100);
+          const activeBar = stepCards[currentStep].querySelector('.step-progress');
+          if (activeBar) activeBar.style.width = progressPct.toFixed(1) + '%';
+
+          // 1. Healthy Bearing: smooth, effortless rotation
+          healthyAngle = (healthyAngle + dt * 0.055) % 360;
+          healthyRotor.setAttribute('transform', `rotate(${healthyAngle.toFixed(2)} 110 110)`);
+          healthyShaftMark.setAttribute('transform', `rotate(${(healthyAngle * 2).toFixed(2)} 110 110)`);
+
+          // Healthy zoom ball rolling smoothly
+          zoomBallAngle = (zoomBallAngle + dt * 0.08) % 360;
+          zoomHealthyBall.setAttribute('transform', `rotate(${zoomBallAngle.toFixed(2)} 65 40)`);
+          const oilShift = (totalTime * 0.03) % 24;
+          healthyOilFlow.setAttribute('transform', `translate(${(oilShift - 12).toFixed(1)}, 0)`);
+
+          // 2. Over-greased Bearing: slower, struggling/jerky rotation due to drag
+          const dragFactor = 0.022 + 0.008 * Math.sin(totalTime * 0.009);
+          overgreasedAngle = (overgreasedAngle + dt * dragFactor) % 360;
+          overgreasedRotor.setAttribute('transform', `rotate(${overgreasedAngle.toFixed(2)} 110 110)`);
+          overgreasedShaftMark.setAttribute('transform', `rotate(${(overgreasedAngle * 1.6).toFixed(2)} 110 110)`);
+          churnSwirls.setAttribute('transform', `rotate(${(-overgreasedAngle * 0.7).toFixed(2)} 110 110)`);
+
+          // Dynamic intensity from current step
+          const profile = stepProfiles[currentStep];
+
+          // Smoothly interpolate thermometer mercury
+          currentMercuryY += (profile.mercuryY - currentMercuryY) * 0.06;
+          const mercuryHeight = 102 - currentMercuryY;
+          hotMercury.setAttribute('y', currentMercuryY.toFixed(1));
+          hotMercury.setAttribute('height', mercuryHeight.toFixed(1));
+
+          // Pulsing thermal glow
+          const pulse = 0.5 + 0.5 * Math.sin(totalTime * 0.006);
+          const auraOpacity = Math.min(1, profile.heatBase * (0.55 + 0.45 * pulse));
+          heatAura.setAttribute('opacity', auraOpacity.toFixed(2));
+
+          // Squeezed grease blobs pulsing outward
+          greaseBlobs.forEach((blob, idx) => {
+            const phase = (totalTime * 0.002 + idx * 0.25) % 1;
+            const scale = 0.75 + 0.45 * Math.sin(phase * Math.PI);
+            const dx = (idx < 2 ? -1 : 1) * phase * 7;
+            const dy = (idx % 2 === 0 ? -1 : 1) * phase * 4;
+            blob.setAttribute('transform', `translate(${dx.toFixed(1)}, ${dy.toFixed(1)}) scale(${scale.toFixed(2)})`);
+            blob.setAttribute('opacity', (0.45 + 0.55 * Math.sin(phase * Math.PI)).toFixed(2));
+          });
+
+          // Skidding ball slight vibration & flashing friction sparks
+          const vibX = Math.sin(totalTime * 0.06) * (0.8 + profile.heatBase * 1.2);
+          const vibY = Math.cos(totalTime * 0.08) * (0.4 + profile.heatBase * 0.6);
+          zoomSkiddingBall.setAttribute('transform', `translate(${vibX.toFixed(2)}, ${vibY.toFixed(2)})`);
+
+          const sparkFlash = Math.sin(totalTime * 0.025) > (1 - profile.sparkChance * 1.4) ? 1 : 0.15;
+          frictionSparks.setAttribute('opacity', sparkFlash.toFixed(2));
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      requestAnimationFrame(animate);
+    })();
+  </script>
+</body>
+</html>
