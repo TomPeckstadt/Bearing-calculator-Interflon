@@ -357,11 +357,6 @@
         <div class="flex items-center justify-center gap-2 sm:gap-3 my-0.5">
           <!-- Right Animated Bearing SVG -->
           <div class="relative flex flex-col items-center min-w-0">
-            <!-- Label: vet uit afdichtingen geperst -->
-            <div class="hidden md:flex items-center gap-1 absolute -left-6 top-2 z-10 bg-white/95 border border-amber-300 shadow-sm rounded-md px-1.5 py-0.5 text-[9px] font-bold text-amber-800 leading-tight max-w-[84px] text-center">
-              vet uit afdichtingen geperst
-            </div>
-
             <svg id="overgreasedBearingSvg" viewBox="0 0 220 220" class="w-[140px] h-[140px] sm:w-[168px] sm:h-[168px] md:w-[180px] md:h-[180px] overflow-visible">
               <defs>
                 <radialGradient id="heatAuraGrad" cx="50%" cy="50%" r="50%">
@@ -378,14 +373,6 @@
 
               <!-- Dynamic Pulsing Thermal Glow -->
               <circle id="heatAura" cx="110" cy="110" r="118" fill="url(#heatAuraGrad)" opacity="0.4" />
-
-              <!-- Animated Grease Blobs Squeezing Out Past Seals -->
-              <g id="squeezedGreaseGroup">
-                <circle class="grease-blob" cx="24" cy="68" r="6" fill="#D97706" />
-                <circle class="grease-blob" cx="18" cy="145" r="5" fill="#B45309" />
-                <circle class="grease-blob" cx="196" cy="72" r="5.5" fill="#D97706" />
-                <circle class="grease-blob" cx="198" cy="148" r="6" fill="#B45309" />
-              </g>
 
               <!-- Outer Ring -->
               <circle cx="110" cy="110" r="102" fill="url(#steelOuter)" stroke="#7F1D1D" stroke-width="2" />
@@ -418,7 +405,7 @@
               <circle cx="110" cy="173" r="18" fill="none" stroke="#FEF08A" stroke-width="2" stroke-dasharray="4 3" />
             </svg>
             <p class="text-[11px] font-semibold text-[#d92d20] mt-1 text-center leading-tight">
-              100% volgepropt — geen vrije ruimte, vet perst uit afdichtingen
+              100% gevuld — geen vrije ruimte, vet perst uit afdichtingen
             </p>
           </div>
 
@@ -483,9 +470,6 @@
             </div>
             <p class="text-xs font-bold text-[#1e293b] leading-snug">
               Hete, dunne olie – metaalpieken raken elkaar
-            </p>
-            <p class="text-[11px] font-medium text-orange-700 mt-0.5 leading-snug">
-              Hete olie wordt zo dun als water!
             </p>
           </div>
         </div>
@@ -657,7 +641,6 @@
       const hotMercury = document.getElementById('hotMercury');
       const zoomSkiddingBall = document.getElementById('zoomSkiddingBall');
       const frictionSparks = document.getElementById('frictionSparks');
-      const greaseBlobs = document.querySelectorAll('.grease-blob');
 
       const stepCards = Array.from(document.querySelectorAll('.step-card'));
       const btnPlayPause = document.getElementById('btnPlayPause');
@@ -873,16 +856,6 @@
           const pulse = 0.5 + 0.5 * Math.sin(totalTime * 0.006);
           const auraOpacity = Math.min(1, profile.heatBase * (0.55 + 0.45 * pulse));
           heatAura.setAttribute('opacity', auraOpacity.toFixed(2));
-
-          // Squeezed grease blobs pulsing outward
-          greaseBlobs.forEach((blob, idx) => {
-            const phase = (totalTime * 0.002 + idx * 0.25) % 1;
-            const scale = 0.75 + 0.45 * Math.sin(phase * Math.PI);
-            const dx = (idx < 2 ? -1 : 1) * phase * 7;
-            const dy = (idx % 2 === 0 ? -1 : 1) * phase * 4;
-            blob.setAttribute('transform', `translate(${dx.toFixed(1)}, ${dy.toFixed(1)}) scale(${scale.toFixed(2)})`);
-            blob.setAttribute('opacity', (0.45 + 0.55 * Math.sin(phase * Math.PI)).toFixed(2));
-          });
 
           // Skidding ball slight vibration & flashing friction sparks
           const vibX = Math.sin(totalTime * 0.06) * (0.8 + profile.heatBase * 1.2);
