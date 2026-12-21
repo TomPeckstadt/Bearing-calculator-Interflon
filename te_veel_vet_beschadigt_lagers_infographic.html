@@ -248,14 +248,16 @@
                 <circle cx="110" cy="110" r="46" fill="none" stroke="#FBBF24" stroke-width="3.5" stroke-dasharray="12 6 8 5" opacity="0.65" />
               </g>
 
-              <!-- Rotating Cage, Distributed 360° Semi-Solid Grease Pockets & 8 Steel Balls -->
+              <!-- Rotating Cage, Distributed 360° Semi-Solid Grease Pockets, 8 Steel Balls & 1 Effortless Worker -->
               <g id="healthyRotor">
-                <!-- Organic semi-solid grease pockets distributed evenly around all 8 balls (injected via JS) -->
+                <!-- Organic semi-solid grease pockets distributed evenly around balls (injected via JS) -->
                 <g id="healthyGreasePockets"></g>
                 <!-- Cage Ring -->
                 <circle cx="110" cy="110" r="63" fill="none" stroke="#94A3B8" stroke-width="5.5" stroke-dasharray="14 10" opacity="0.85" />
                 <!-- 8 Balls -->
                 <g id="healthyBalls"></g>
+                <!-- 1 Worker effortlessly pushing a ball -->
+                <g id="healthyWorkers"></g>
               </g>
 
               <!-- Inner Ring -->
@@ -380,17 +382,18 @@
               <!-- 100% Packed Cavity with Heated Amber-Red Grease -->
               <circle cx="110" cy="110" r="82" fill="url(#overGreaseGrad)" stroke="#7F1D1D" stroke-width="1.5" />
 
-              <!-- Churning Swirl Lines inside Grease -->
-              <g id="churnSwirls" fill="none" stroke="#FDE68A" stroke-width="2" stroke-linecap="round" opacity="0.65">
-                <path d="M55,70 A64,64 0 0,1 140,52" stroke-dasharray="10 8" />
-                <path d="M168,95 A64,64 0 0,1 130,168" stroke-dasharray="8 9" />
-                <path d="M80,165 A64,64 0 0,1 48,100" stroke-dasharray="11 7" />
+              <!-- Churning Swirl Lines inside Grease (near inner/outer rims so workers stay crisp) -->
+              <g id="churnSwirls" fill="none" stroke="#FDE68A" stroke-width="1.6" stroke-linecap="round" opacity="0.42">
+                <path d="M62,79 A56,56 0 0,1 136,61" stroke-dasharray="8 9" />
+                <path d="M161,98 A54,54 0 0,1 128,160" stroke-dasharray="7 10" />
+                <path d="M82,159 A55,55 0 0,1 56,102" stroke-dasharray="9 8" />
               </g>
 
-              <!-- Struggling Rotor (Balls + Cage) -->
+              <!-- Struggling Rotor (Balls + Cage + Multiple Straining Workers) -->
               <g id="overgreasedRotor">
                 <circle cx="110" cy="110" r="63" fill="none" stroke="#FCA5A5" stroke-width="5.5" stroke-dasharray="14 10" opacity="0.65" />
                 <g id="overgreasedBalls"></g>
+                <g id="overgreasedWorkers"></g>
               </g>
 
               <!-- Inner Ring -->
@@ -586,46 +589,206 @@
       }
 
       // Helper to populate organic, semi-solid grease pockets evenly around the full 360° bearing
-      function populateDistributedGrease(containerId) {
+      function populateDistributedGrease(containerId, workerBallIdx = -1) {
         const container = document.getElementById(containerId);
         const numBalls = 8;
         const cx = 110;
         const cy = 110;
+        const prevIdx = workerBallIdx >= 0 ? (workerBallIdx - 1 + numBalls) % numBalls : -1;
         for (let i = 0; i < numBalls; i++) {
           const baseAngle = (i * 2 * Math.PI) / numBalls;
           // Trailing semi-solid grease pocket nestled near each ball & cage pocket (leaving ~2/3 open air space)
-          const pocketAngle = baseAngle + 0.24;
-          const px = cx + 66 * Math.cos(pocketAngle);
-          const py = cy + 66 * Math.sin(pocketAngle);
-          const deg = (pocketAngle * 180) / Math.PI;
+          if (i !== prevIdx) {
+            const pocketAngle = baseAngle + 0.24;
+            const px = cx + 66 * Math.cos(pocketAngle);
+            const py = cy + 66 * Math.sin(pocketAngle);
+            const deg = (pocketAngle * 180) / Math.PI;
 
-          const blob = document.createElementNS(SVG_NS, 'ellipse');
-          blob.setAttribute('cx', px.toFixed(2));
-          blob.setAttribute('cy', py.toFixed(2));
-          blob.setAttribute('rx', i % 2 === 0 ? '9.5' : '8');
-          blob.setAttribute('ry', i % 2 === 0 ? '6.5' : '5.5');
-          blob.setAttribute('transform', `rotate(${deg.toFixed(1)} ${px.toFixed(2)} ${py.toFixed(2)})`);
-          blob.setAttribute('fill', 'url(#greaseBlobGrad)');
-          blob.setAttribute('opacity', '0.9');
-          container.appendChild(blob);
+            const blob = document.createElementNS(SVG_NS, 'ellipse');
+            blob.setAttribute('cx', px.toFixed(2));
+            blob.setAttribute('cy', py.toFixed(2));
+            blob.setAttribute('rx', i % 2 === 0 ? '9.5' : '8');
+            blob.setAttribute('ry', i % 2 === 0 ? '6.5' : '5.5');
+            blob.setAttribute('transform', `rotate(${deg.toFixed(1)} ${px.toFixed(2)} ${py.toFixed(2)})`);
+            blob.setAttribute('fill', 'url(#greaseBlobGrad)');
+            blob.setAttribute('opacity', '0.9');
+            container.appendChild(blob);
+          }
 
-          // Small secondary grease dab clinging to the outer raceway
-          const dabAngle = baseAngle - 0.2;
-          const dx = cx + 75 * Math.cos(dabAngle);
-          const dy = cy + 75 * Math.sin(dabAngle);
-          const dab = document.createElementNS(SVG_NS, 'circle');
-          dab.setAttribute('cx', dx.toFixed(2));
-          dab.setAttribute('cy', dy.toFixed(2));
-          dab.setAttribute('r', i % 2 === 0 ? '4.2' : '3.5');
-          dab.setAttribute('fill', '#F59E0B');
-          dab.setAttribute('opacity', '0.82');
-          container.appendChild(dab);
+          // Small secondary grease dab clinging to the outer raceway (skip where worker walks)
+          if (i !== workerBallIdx) {
+            const dabAngle = baseAngle - 0.2;
+            const dx = cx + 75 * Math.cos(dabAngle);
+            const dy = cy + 75 * Math.sin(dabAngle);
+            const dab = document.createElementNS(SVG_NS, 'circle');
+            dab.setAttribute('cx', dx.toFixed(2));
+            dab.setAttribute('cy', dy.toFixed(2));
+            dab.setAttribute('r', i % 2 === 0 ? '4.2' : '3.5');
+            dab.setAttribute('fill', '#F59E0B');
+            dab.setAttribute('opacity', '0.82');
+            container.appendChild(dab);
+          }
         }
       }
 
-      populateDistributedGrease('healthyGreasePockets');
+      // Helper to build a little maintenance worker ("mannetje") pushing ball `ballIndex` clockwise
+      const animatedWorkers = [];
+      function populateWorkers(containerId, ballIndices, isStraining) {
+        const container = document.getElementById(containerId);
+        const numBalls = 8;
+        const stepDeg = 360 / numBalls;
+        const offsetDeg = 18.5; // tucked right behind target ball so hands touch ball surface
+
+        ballIndices.forEach((ballIdx, idx) => {
+          const rotDeg = ballIdx * stepDeg - 90 - offsetDeg;
+          const g = document.createElementNS(SVG_NS, 'g');
+          g.setAttribute('transform', `translate(110 110) rotate(${rotDeg.toFixed(2)})`);
+
+          const hipX = isStraining ? 3.8 : 1.0;
+          const hipY = isStraining ? 71.2 : 70.4;
+
+          const makeEl = (tag, attrs) => {
+            const el = document.createElementNS(SVG_NS, tag);
+            for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+            return el;
+          };
+
+          // Back leg & boot
+          const legBack = makeEl('g', {});
+          legBack.appendChild(makeEl('line', {
+            x1: hipX, y1: hipY, x2: isStraining ? hipX + 2.2 : hipX, y2: 78.6,
+            stroke: '#0F172A', 'stroke-width': '2.8', 'stroke-linecap': 'round'
+          }));
+          legBack.appendChild(makeEl('line', {
+            x1: isStraining ? hipX + 2.6 : hipX + 0.8, y1: 78.7,
+            x2: isStraining ? hipX - 1.2 : hipX - 2.4, y2: 78.7,
+            stroke: '#0F172A', 'stroke-width': '2.4', 'stroke-linecap': 'round'
+          }));
+          g.appendChild(legBack);
+
+          // Back arm reaching forward (-x) to push the steel ball
+          g.appendChild(makeEl('line', {
+            x1: isStraining ? -0.8 : 0.0, y1: isStraining ? 60.8 : 59.4,
+            x2: -6.7, y2: isStraining ? 59.4 : 58.6,
+            stroke: '#FDBA74', 'stroke-width': '2.2', 'stroke-linecap': 'round'
+          }));
+
+          // Front leg & boot
+          const legFront = makeEl('g', {});
+          legFront.appendChild(makeEl('line', {
+            x1: hipX, y1: hipY, x2: isStraining ? hipX + 1.0 : hipX, y2: 78.6,
+            stroke: '#1E293B', 'stroke-width': '2.9', 'stroke-linecap': 'round'
+          }));
+          legFront.appendChild(makeEl('line', {
+            x1: isStraining ? hipX + 1.4 : hipX + 0.8, y1: 78.7,
+            x2: isStraining ? hipX - 2.4 : hipX - 2.4, y2: 78.7,
+            stroke: '#0F172A', 'stroke-width': '2.5', 'stroke-linecap': 'round'
+          }));
+          g.appendChild(legFront);
+
+          // Blue work overalls torso (upright on left, leaning hard forward on right)
+          const shX = isStraining ? -0.8 : 0.0;
+          const shY = isStraining ? 62.2 : 60.4;
+          g.appendChild(makeEl('line', {
+            x1: hipX, y1: hipY - 0.3, x2: shX, y2: shY,
+            stroke: '#1E3A8A', 'stroke-width': '7.4', 'stroke-linecap': 'round'
+          }));
+          g.appendChild(makeEl('line', {
+            x1: hipX, y1: hipY - 0.3, x2: shX, y2: shY,
+            stroke: '#2563EB', 'stroke-width': '6.0', 'stroke-linecap': 'round'
+          }));
+
+          // Tool belt / overall strap accent
+          if (isStraining) {
+            g.appendChild(makeEl('line', {
+              x1: -0.6, y1: 67.4, x2: 4.6, y2: 65.2,
+              stroke: '#FBBF24', 'stroke-width': '1.5', 'stroke-linecap': 'round'
+            }));
+          } else {
+            g.appendChild(makeEl('line', {
+              x1: -2.4, y1: 66.6, x2: 3.4, y2: 66.0,
+              stroke: '#F59E0B', 'stroke-width': '1.5', 'stroke-linecap': 'round'
+            }));
+          }
+
+          // Front arm & shoulder sleeve pushing against the ball
+          g.appendChild(makeEl('line', {
+            x1: shX + 0.2, y1: shY + 1.4, x2: -6.8, y2: isStraining ? 62.4 : 61.6,
+            stroke: '#FED7AA', 'stroke-width': '2.3', 'stroke-linecap': 'round'
+          }));
+          g.appendChild(makeEl('circle', {
+            cx: shX + 0.2, cy: shY + 0.5, r: '2.1', fill: '#1D4ED8'
+          }));
+
+          // Head & facial expression
+          const headX = isStraining ? -1.6 : -0.3;
+          const headY = isStraining ? 55.2 : 53.6;
+          g.appendChild(makeEl('circle', {
+            cx: headX, cy: headY, r: '4.1',
+            fill: '#FED7AA', stroke: '#9A3412', 'stroke-width': '0.7'
+          }));
+
+          if (isStraining) {
+            // Strained '>' squint eye & gritted mouth
+            g.appendChild(makeEl('path', {
+              d: `M${headX - 2.3},${headY - 0.9} L${headX - 0.9},${headY - 0.1} L${headX - 2.3},${headY + 0.7}`,
+              fill: 'none', stroke: '#0F172A', 'stroke-width': '1.0',
+              'stroke-linecap': 'round', 'stroke-linejoin': 'round'
+            }));
+            g.appendChild(makeEl('line', {
+              x1: headX - 2.2, y1: headY + 1.9, x2: headX - 0.3, y2: headY + 1.9,
+              stroke: '#7F1D1D', 'stroke-width': '1.0', 'stroke-linecap': 'round'
+            }));
+          } else {
+            // Easygoing eye & smile
+            g.appendChild(makeEl('circle', {
+              cx: headX - 1.8, cy: headY - 0.2, r: '0.8', fill: '#0F172A'
+            }));
+            g.appendChild(makeEl('path', {
+              d: `M${headX - 2.4},${headY + 1.5} Q${headX - 1.2},${headY + 2.6} ${headX - 0.1},${headY + 1.6}`,
+              fill: 'none', stroke: '#0F172A', 'stroke-width': '0.85', 'stroke-linecap': 'round'
+            }));
+          }
+
+          // Yellow safety hard hat
+          const hatGroup = makeEl('g', isStraining ? { transform: `rotate(-13 ${headX} ${headY - 0.8})` } : {});
+          hatGroup.appendChild(makeEl('path', {
+            d: `M${headX - 4.3},${headY - 1.3} A4.4,4.2 0 0,1 ${headX + 4.3},${headY - 1.3} Z`,
+            fill: '#FACC15', stroke: '#854D0E', 'stroke-width': '0.8'
+          }));
+          hatGroup.appendChild(makeEl('line', {
+            x1: headX - 5.7, y1: headY - 1.3, x2: headX + 4.6, y2: headY - 1.3,
+            stroke: '#EAB308', 'stroke-width': '1.7', 'stroke-linecap': 'round'
+          }));
+          g.appendChild(hatGroup);
+
+          // Animated teardrop sweat droplet for straining workers in over-greased bearing
+          let sweatEl = null;
+          if (isStraining) {
+            const sx = headX + 6.3;
+            const sy = headY - 3.6;
+            sweatEl = makeEl('path', {
+              d: `M${sx},${sy - 2.0} C${sx + 1.3},${sy - 0.3} ${sx + 1.3},${sy + 1.4} ${sx},${sy + 1.4} C${sx - 1.3},${sy + 1.4} ${sx - 1.3},${sy - 0.3} ${sx},${sy - 2.0} Z`,
+              fill: '#BAE6FD'
+            });
+            g.appendChild(sweatEl);
+          }
+
+          // Set initial walking stride so both legs are distinctly visible from frame 0
+          const initSwing = Math.sin(0.85 + idx * 2.1) * (isStraining ? 20 : 16);
+          legFront.setAttribute('transform', `rotate(${initSwing.toFixed(1)} ${hipX} ${hipY})`);
+          legBack.setAttribute('transform', `rotate(${(-initSwing).toFixed(1)} ${hipX} ${hipY})`);
+
+          container.appendChild(g);
+          animatedWorkers.push({ legFront, legBack, hipX, hipY, isStraining, phaseOffset: 0.85 + idx * 2.1, sweatEl });
+        });
+      }
+
+      populateDistributedGrease('healthyGreasePockets', 2);
       populateBalls('healthyBalls');
       populateBalls('overgreasedBalls');
+      populateWorkers('healthyWorkers', [2], false);
+      populateWorkers('overgreasedWorkers', [0, 3, 5], true);
 
       // DOM References
       const root = document.getElementById('infographicRoot');
@@ -842,6 +1005,21 @@
           overgreasedRotor.setAttribute('transform', `rotate(${overgreasedAngle.toFixed(2)} 110 110)`);
           overgreasedShaftMark.setAttribute('transform', `rotate(${(overgreasedAngle * 1.6).toFixed(2)} 110 110)`);
           churnSwirls.setAttribute('transform', `rotate(${(-overgreasedAngle * 0.7).toFixed(2)} 110 110)`);
+
+          // Animate worker walking legs (effortless stride on left, heavy trudging on right)
+          animatedWorkers.forEach((w) => {
+            const speed = w.isStraining ? 0.0075 : 0.012;
+            const amp = w.isStraining ? 21 : 17;
+            const swing = Math.sin(totalTime * speed + w.phaseOffset) * amp;
+            w.legFront.setAttribute('transform', `rotate(${swing.toFixed(1)} ${w.hipX} ${w.hipY})`);
+            w.legBack.setAttribute('transform', `rotate(${(-swing).toFixed(1)} ${w.hipX} ${w.hipY})`);
+            if (w.sweatEl) {
+              const sp = (totalTime * 0.0018 + w.phaseOffset * 0.3) % 1;
+              const sOp = Math.sin(sp * Math.PI);
+              w.sweatEl.setAttribute('opacity', sOp.toFixed(2));
+              w.sweatEl.setAttribute('transform', `translate(${(sp * 2.4).toFixed(1)}, ${(sp * 1.8).toFixed(1)})`);
+            }
+          });
 
           // Dynamic intensity from current step
           const profile = stepProfiles[currentStep];
